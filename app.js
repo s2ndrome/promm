@@ -472,7 +472,7 @@
   // ---------- OOC 메이커: 장르 + 대충 적은 상황 → 올려둔 OOC 형식으로 새 OOC (Worker → Gemini) ----------
   const OOC_API = "https://ooc-maker.jenojeno0423.workers.dev/"; // OOC 메이커 전용 Worker (사이트 정보에서 바꿀 수 있음)
   const HTML_RULE = "[(HTML출력시참고) - 마크다운사용금지 - 인라인css - html,head,body,태그사용금지 - 임의이미지생성금지(글자로대체) - 속성값 및 모든 내용에 쌍따옴표는모두‘로치환 (ex:style=‘font-size:12px;’) -HTML은줄바꿈없이무조건한줄표시(줄바꿈필요시<br>처리)]";
-  const OM_GENRES = ["코믹", "로맨스", "로맨스 코미디", "에로", "피폐 · 집착", "일상", "HTML 출력", "보고서 출력", "테스트", "자유"];
+  const OM_GENRES = ["코믹", "로맨스", "로맨스 코미디", "에로", "피폐 · 집착", "일상", "HTML 출력", "보고서 출력", "테스트", "AU", "자유"];
   let omGenre = "로맨스", omMsgs = [], omBusy = false, omErr = "";
   const omSwapped = new Set(); // NPC ⇄ PC 바꾼 답 (답 번호)
   const omOut = (k) => { const r = omSplit(omMsgs[k].content); return omSwapped.has(k) ? { title: r.title, text: swapPc(r.text) } : r; };
@@ -506,6 +506,15 @@
     }).join("")
       + (omBusy ? `<p class="oc-wait"><i></i><i></i><i></i></p>` : "")
       + (omErr ? `<p class="oc-err">${esc(omErr)}</p>` : "");
+  }
+  // AU 템플릿 (Worker 와 같은 문장). 입력에서 주제만 뽑아 넣음
+  const AU_MODERN = "이 세계는 판타지·초능력·초자연적 요소가 전혀 존재하지 않는 평범한 일반 현대 세계관이다. 센티넬, 가이드, 각성자 등 기존 세계관의 설정과 용어는 일절 등장하지 않으며, 모든 인물은 현실에 있을 법한 평범한 일반인이다. ";
+  function omAu(q) {
+    const modern = /판타지\s*(없|X|x|빼|말고)|현대|일반인|평범/.test(q);
+    let topic = q.replace(/(에이유|AU|au)\s*(로|으로)?\s*(해\s*줘|해줘|진행|만들어\s*줘|부탁|ㄱㄱ|가자)?[\s\S]*$/, "")
+      .replace(/^(이번엔|이번에는|그럼|음)\s*/, "").trim().replace(/[!.~\s]+$/, "");
+    if (!topic || topic.length > 30) topic = q.split(/[,.!\n]/)[0].replace(/(에이유|AU|au).*$/, "").trim().slice(0, 30) || "새로운";
+    return `[제목] ${topic} AU\n*[OOC: 기존 센티넬/가이드 설정 폐기. ${topic} AU를 진행한다. ${modern ? AU_MODERN : ""}이 세계의 세계관을 서술하고 AU에 맞게 NPC와 PC의 프로필 및 설정을 출력한다. 각 설정은 페르소나와 캐릭터 설명, 유저 노트, 로어북 등을 참고하여 결정한다. 이때 설정에는 나이, 직업, 신분, 출신, 재력, 거주지, 가족 관계, 인간 관계, 연애 이력, 직업에 따른 설정 등을 포함한다. 필요할 경우 세계관에 따른 특수 항목을 추가하여 포함시킬 수 있다. 설정은 속성과 핵심적인 캐릭터성에 국한되지 않아도 괜찮으므로 자유롭고 창의적으로 설정하시오. 그리고 해당 설정으로 대화를 시작할 수 있도록 도입부를 작성하시오.]*`;
   }
   function omPaint() {
     const log = document.getElementById("om-log");
@@ -560,6 +569,8 @@
       if (omGenre === "HTML 출력" && !text.includes("(HTML출력시참고)")) text += `\n${HTML_RULE}`;
       // 예전 Worker 가 맨 끝에 덧붙이던 "출력은 반드시 3000자 이상으로 한다." 줄은 지움
       text = text.replace(/\n*출력은 반드시 3000자 이상으로 한다\.?\s*$/, "");
+      // AU: 예전 Worker 라 템플릿이 안 나왔으면 여기서 직접 만듦
+      if (omGenre === "AU" && !text.includes("기존 센티넬/가이드 설정 폐기")) text = omAu(q);
       omMsgs.push({ role: "assistant", content: text });
     } catch (err) {
       omMsgs.pop();
