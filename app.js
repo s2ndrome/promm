@@ -823,10 +823,10 @@
 
   // 직접 만든 의상 옵션: "이름 = 태그, -뺄말, -신발"
   const PART_KO = { "상의": "top", "하의": "bottom", "신발": "shoes" };
-  // 옵션 = 이 페어 / ONLY GIRL 것 (item.opts) + 모든 페어 공통 (outfitOpts.list)
+  // 옵션은 페어 / ONLY GIRL 마다 따로 (item.opts)
   function customOpts() {
     const it = detail && App.data[detail.col]?.[detail.i];
-    return [...(it?.opts || []), ...(App.data.outfitOpts?.list || [])].map((l) => {
+    return (it?.opts || []).map((l) => {
       const m = String(l).match(/^(.+?)\s*[=:]\s*(.*)$/);
       const name = (m ? m[1] : l).trim(), tags = (m ? m[2] : "").split(",").map((t) => t.trim()).filter(Boolean);
       const who = (tags.find((t) => /^@[AB]$/i.test(t)) || "").slice(1).toUpperCase();

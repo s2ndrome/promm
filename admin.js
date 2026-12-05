@@ -101,8 +101,7 @@
     // 페어 / ONLY GIRL 한 개의 의상 옵션 (그 항목의 opts 만 고침)
     outfitOpts: {
       title: "Outfit Options",
-      fields: [{ key: "opts", label: "이 페어에만 보이는 옵션", type: "opts" },
-        { key: "_global", label: "모든 페어 공통 옵션", type: "opts",
+      fields: [{ key: "opts", label: "이 페어에만 보이는 옵션", type: "opts",
         hint: "'A 만' / 'B 만' 을 고르면 그 캐릭터 프롬프트에만 적용돼요 (ONLY GIRL 은 B). 체크하면 '붙일 태그'는 의상 뒤에 붙고, '뺄 태그'는 그 말이 들어간 태그를 빼요 (쉼표로 여러 개). 상의 · 하의 · 신발 체크는 그 부분을 통째로 빼요." }],
     },
     links: {
@@ -425,7 +424,7 @@
       return `<select name="${name}"><option value="">메인 (장르 없음)</option>${gs.map((g) => `<option value="${esc(g)}" ${g === val ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>`;
     }
     if (f.type === "opts")
-      return `<div class="opt-list" data-key="${esc(f.key)}">${(val?.length ? val : f.key === "_global" ? [] : [""]).map(optRow).join("")}</div>
+      return `<div class="opt-list" data-key="${esc(f.key)}">${(val?.length ? val : [""]).map(optRow).join("")}</div>
         <button type="button" class="pill-btn o-add">+ 옵션 추가</button>`;
     if (f.type === "lines")
       return `<textarea name="${name}">${esc((val || []).join("\n"))}</textarea>`;
@@ -464,7 +463,6 @@
     const item = col === "genres" ? { list: clone(App.data.genres || []) }
       : schema.single ? clone(getPath(App.data, col) || {})
       : isNew ? { ...schema.blank(), ...preset } : clone(getPath(App.data, col)[index]);
-    if (optsOnly) item._global = clone(App.data.outfitOpts?.list || []);
 
     const fields = schema.fields;
     const parts = fields.map((f) => f.type === "heading"
@@ -685,7 +683,7 @@
               }
               for (const r of remote) if (!had.has(r.name) && !(item.members || []).some((m) => m.name === r.name)) (item.members ||= []).push(r);
             }
-            if (optsOnly) { if (j >= 0) list[j].opts = item.opts; d.outfitOpts = { list: item._global || [] }; }
+            if (optsOnly) { if (j >= 0) list[j].opts = item.opts; }
             else j >= 0 ? (list[j] = item) : list.push(item);
           }
         });
