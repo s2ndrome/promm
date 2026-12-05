@@ -1791,3 +1791,10 @@ body.admin .cl-up li.custom:hover { background: var(--soft); }
 .outfit-opts { flex-wrap: wrap; row-gap: 8px; }
 .outfit-opts .opt-edit { display: none; border: 1px dashed var(--line); background: none; border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
 body.admin .outfit-opts .opt-edit { display: inline-block; }
+
+/* 의상 편집: 박스마다 접기 (기본은 접힘, 이름 · 보조 문구만 보임) */
+.variant-edit .v-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.variant-edit:not(.open) .v-body { display: none; }
+.v-fold { flex: none; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.v-fold i { width: 7px; height: 7px; border-right: 1.5px solid var(--text-2); border-bottom: 1.5px solid var(--text-2); transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.variant-edit.open .v-fold i { transform: translateY(2px) rotate(-135deg); }

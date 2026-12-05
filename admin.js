@@ -339,22 +339,25 @@
 
   // ---------- edit form ----------
   const PARTS = [["top", "상의"], ["bottom", "하의"], ["shoes", "신발"]];
-  function variantHtml(v = {}, solo = false) {
+  function variantHtml(v = {}, solo = false, open = false) {
     const person = (k, label) => `<span class="v-cap">${label}</span>
       ${PARTS.map(([part, name]) => `<div class="v-part"><span>${name}</span>
         <input type="text" class="v-${k}-${part}" value="${esc(v[k]?.[part])}"></div>`).join("")}`;
-    return `<div class="variant-edit" data-image="${esc(v.image || "")}">
+    return `<div class="variant-edit ${open ? "open" : ""}" data-image="${esc(v.image || "")}">
       <div class="variant-top">
+        <button type="button" class="v-fold" aria-label="펼치기 / 접기"><i></i></button>
         <input type="text" class="v-label" placeholder="의상 이름 (예: 사복)" value="${esc(v.label)}">
         <input type="text" class="v-sub" placeholder="보조 문구 (예: 여름 ver)" value="${esc(v.sub)}">
         <button type="button" class="pill-btn v-remove">삭제</button>
       </div>
+      <div class="v-body">
       ${solo ? person("female", "의상") : person("male", "남캐 의상") + person("female", "여캐 의상")}
       <div class="img-field">
         <div class="preview" style="${v.image ? `background-image:url('${esc(App.mediaUrl(v.image))}')` : ""}"></div>
         <div><input type="file" class="v-file" accept="image/*">
           <button type="button" class="pill-btn paste-btn">붙여넣기</button>
           <p class="hint">이 의상 사진 (선택)</p></div>
+      </div>
       </div>
     </div>`;
   }
@@ -515,8 +518,11 @@
     form.addEventListener("click", (e) => {
       if (e.target.closest(".v-add")) {
         const vl = form.querySelector(".variant-list");
-        vl.insertAdjacentHTML("beforeend", variantHtml({}, vl.hasAttribute("data-solo")));
+        vl.insertAdjacentHTML("beforeend", variantHtml({}, vl.hasAttribute("data-solo"), true));
+        vl.lastElementChild.querySelector(".v-label").focus();
       }
+      const fold = e.target.closest(".v-fold");
+      if (fold) fold.closest(".variant-edit").classList.toggle("open");
       if (e.target.closest(".m-add")) form.querySelector(".member-edit-list").insertAdjacentHTML("beforeend", memberHtml());
       const mr = e.target.closest(".m-remove");
       if (mr && confirm("이 요원을 지울까요?")) mr.closest(".member-edit").remove();
