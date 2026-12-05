@@ -823,10 +823,10 @@
 
   // 직접 만든 의상 옵션: "이름 = 태그, -뺄말, -신발"
   const PART_KO = { "상의": "top", "하의": "bottom", "신발": "shoes" };
-  // 옵션은 페어 / ONLY GIRL 마다 따로 (item.opts)
+  // 옵션 = 이 페어 / ONLY GIRL 것 (item.opts) + 모든 페어 공통 (outfitOpts.list)
   function customOpts() {
     const it = detail && App.data[detail.col]?.[detail.i];
-    return (it?.opts || []).map((l) => {
+    return [...(it?.opts || []), ...(App.data.outfitOpts?.list || [])].map((l) => {
       const m = String(l).match(/^(.+?)\s*[=:]\s*(.*)$/);
       const name = (m ? m[1] : l).trim(), tags = (m ? m[2] : "").split(",").map((t) => t.trim()).filter(Boolean);
       const who = (tags.find((t) => /^@[AB]$/i.test(t)) || "").slice(1).toUpperCase();
@@ -1119,7 +1119,13 @@
     d.links ??= [];
     d.jaktae ??= [];
     d.npc ??= [];
-    delete d.outfitOpts; // 예전 공통 의상 옵션은 버림 (이제 페어마다 따로)
+    // 한 번만: '묶은머리' 옵션만 지움 (공통 · 페어 옵션 모두)
+    if (!d.optFix1) {
+      const keep = (l) => !/^\s*묶은\s*머리\s*([=:]|$)/.test(String(l));
+      if (d.outfitOpts?.list) d.outfitOpts.list = d.outfitOpts.list.filter(keep);
+      for (const c of ["pairs", "girls"]) for (const it of d[c] || []) if (it.opts) it.opts = it.opts.filter(keep);
+      d.optFix1 = 1;
+    }
     d.ooc ??= [];
     d.girls ??= [];
     d.genres ??= ["ARCH", "MO1", "月とナイフ", "ETC"];
