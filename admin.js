@@ -8,9 +8,9 @@
     pairs: {
       title: "Pair",
       fields: [
-        { key: "title", label: "페어 이름", type: "text" },
-        { key: "genre", label: "장르", type: "genre", hint: "비워두면 메인에 보여요. 장르를 고르면 메인 아래 그 장르 토글 안에 들어가요." },
-        { key: "tag", label: "태그 (예: ARCH, 月とナイフ, calltaku)", type: "text", hint: "카드 왼쪽 위 작은 태그에 보여요. 비워두면 안 보여요." },
+        { key: "title", label: "페어 이름", type: "text", row: 1 },
+        { key: "genre", label: "장르", type: "genre", row: 1 },
+        { key: "tag", label: "태그 (카드 왼쪽 위)", type: "text", row: 1 },
         { key: "image", label: "페어 사진", type: "image" },
         { key: "male.name", label: "남캐 이름", type: "text" },
         { key: "male.base", label: "남캐 외형 프롬프트 (첫 단락)", type: "textarea" },
@@ -54,9 +54,9 @@
     girls: {
       title: "Only Girl",
       fields: [
-        { key: "female.name", label: "캐릭터 이름", type: "text" },
-        { key: "title", label: "부제 (선택)", type: "text" },
-        { key: "tag", label: "태그 (선택)", type: "text", hint: "카드 왼쪽 위 작은 태그에 보여요." },
+        { key: "female.name", label: "캐릭터 이름", type: "text", row: 1 },
+        { key: "title", label: "부제 (선택)", type: "text", row: 1 },
+        { key: "tag", label: "태그 (카드 왼쪽 위)", type: "text", row: 1 },
         { key: "image", label: "사진", type: "image" },
         { key: "female.base", label: "외형 프롬프트 (첫 단락)", type: "textarea" },
         { key: "_h_profile", label: "PROFILE", type: "heading" },
@@ -443,6 +443,16 @@
       ? `<div class="field">${fieldHtml(f, getPath(item, f.key))}${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}</div>`
       : `<div class="field" ${f.showIf ? `data-show-if="${f.showIf}"` : ""} ${f.hideIf ? `data-hide-if="${f.hideIf}"` : ""}><label>${esc(f.label)}</label>${fieldHtml(f, getPath(item, f.key))}${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}</div>`
     );
+
+    // row 가 같은 칸끼리 한 줄로 묶음
+    for (let k = 0; k < fields.length; k++) {
+      const r = fields[k].row;
+      if (!r) continue;
+      let n = k;
+      while (n + 1 < fields.length && fields[n + 1].row === r) n++;
+      parts.splice(k, n - k + 1, `<div class="field-row">${parts.slice(k, n + 1).join("")}</div>`, ...Array(n - k).fill(""));
+      k = n;
+    }
 
     App.openModal(`<form class="form" id="edit-form">
       <h2>${isNew ? "ADD" : "EDIT"} ${esc(schema.title).toUpperCase()}</h2>
