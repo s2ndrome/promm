@@ -98,9 +98,10 @@
       title: "Genres", single: true,
       fields: [{ key: "list", label: "장르 (한 줄에 하나, 위에서부터 순서대로)", type: "lines", hint: "장르 이름을 바꾸면 그 장르의 페어도 같이 옮겨져요. 지운 장르의 페어는 메인으로 돌아와요." }],
     },
+    // 페어 / ONLY GIRL 한 개의 의상 옵션 (그 항목의 opts 만 고침)
     outfitOpts: {
-      title: "Outfit Options", single: true,
-      fields: [{ key: "list", label: "의상 옵션", type: "opts",
+      title: "Outfit Options",
+      fields: [{ key: "opts", label: "이 페어의 의상 옵션", type: "opts",
         hint: "'A 만' / 'B 만' 을 고르면 그 캐릭터 프롬프트에만 적용돼요 (ONLY GIRL 은 B). 체크하면 '붙일 태그'는 의상 뒤에 붙고, '뺄 태그'는 그 말이 들어간 태그를 빼요 (쉼표로 여러 개). 상의 · 하의 · 신발 체크는 그 부분을 통째로 빼요." }],
     },
     links: {
@@ -455,12 +456,16 @@
     return `<input type="text" name="${name}" value="${esc(val)}">`;
   }
 
-  function openEditor(col, index, preset = {}) {
-    const schema = SCHEMAS[col];
+  function openEditor(col, index, preset = {}, schemaKey = col) {
+    const schema = SCHEMAS[schemaKey];
+    const optsOnly = schemaKey === "outfitOpts";
     const isNew = !schema.single && index == null;
     const item = col === "genres" ? { list: clone(App.data.genres || []) }
       : schema.single ? clone(getPath(App.data, col) || {})
       : isNew ? { ...schema.blank(), ...preset } : clone(getPath(App.data, col)[index]);
+    // 예전 공통 옵션이 남아 있으면 처음 여는 페어에 채워 줌 (저장하면 그 페어 것으로 옮겨짐)
+    const oldOpts = optsOnly && !(item.opts || []).length ? App.data.outfitOpts?.list || [] : [];
+    if (oldOpts.length) item.opts = [...oldOpts];
 
     const fields = schema.fields;
     const parts = fields.map((f) => f.type === "heading"
@@ -495,7 +500,7 @@
 
     App.openModal(`<form class="form" id="edit-form">
       <h2>${isNew ? "ADD" : "EDIT"} ${esc(schema.title).toUpperCase()}</h2>
-      <p class="desc">${esc(schema.hint || "저장하면 바로 반영돼요.")}</p>
+      <p class="desc">${esc(optsOnly ? `${item.title || item.female?.name || ""} 에만 보이는 옵션이에요.` : schema.hint || "저장하면 바로 반영돼요.")}</p>
       ${parts.join("")}
       <div class="form-actions">
         <button type="button" class="pill-btn" data-close>Cancel</button>
@@ -681,7 +686,8 @@
               }
               for (const r of remote) if (!had.has(r.name) && !(item.members || []).some((m) => m.name === r.name)) (item.members ||= []).push(r);
             }
-            j >= 0 ? (list[j] = item) : list.push(item);
+            if (optsOnly) { if (j >= 0) list[j].opts = item.opts; if (oldOpts.length) delete d.outfitOpts; }
+            else j >= 0 ? (list[j] = item) : list.push(item);
           }
         });
         App.closeModal();
@@ -774,7 +780,8 @@
   document.addEventListener("click", (e) => {
     if (!e.target.closest("[data-opt-edit]") || App.rank < 3) return;
     e.preventDefault();
-    openEditor("outfitOpts", 0);
+    const b = e.target.closest("[data-opt-edit]");
+    openEditor(b.dataset.col, Number(b.dataset.i), {}, "outfitOpts");
   });
 
   // ---------- admin buttons ----------

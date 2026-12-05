@@ -823,8 +823,10 @@
 
   // 직접 만든 의상 옵션: "이름 = 태그, -뺄말, -신발"
   const PART_KO = { "상의": "top", "하의": "bottom", "신발": "shoes" };
+  // 옵션은 페어 / ONLY GIRL 마다 따로 (item.opts)
   function customOpts() {
-    return (App.data.outfitOpts?.list || []).map((l) => {
+    const it = detail && App.data[detail.col]?.[detail.i];
+    return (it?.opts || []).map((l) => {
       const m = String(l).match(/^(.+?)\s*[=:]\s*(.*)$/);
       const name = (m ? m[1] : l).trim(), tags = (m ? m[2] : "").split(",").map((t) => t.trim()).filter(Boolean);
       const who = (tags.find((t) => /^@[AB]$/i.test(t)) || "").slice(1).toUpperCase();
@@ -885,14 +887,14 @@
       return showGalleryPrompt(App.data[col][i]);
     }
     if (col === "pairs") sub = `${people[0].name || ""} × ${people[1].name || ""}`;
-    detail = { people, variants, image, title, sel: -1, opt: { upper: false, noShoes: false, custom: new Set() } };
+    detail = { col, i, people, variants, image, title, sel: -1, opt: { upper: false, noShoes: false, custom: new Set() } };
     const tabs = variants.length
       ? `<div class="variants">${variants.map((v, k) => `<button type="button" class="vtab" data-variant="${k}">${esc(v.label || "의상")}${v.sub ? ` <em>${esc(v.sub)}</em>` : ""}</button>`).join("")}</div>
         <div class="outfit-opts" hidden>
           <label><input type="checkbox" data-opt="upper"> 상반신만</label>
           <label><input type="checkbox" data-opt="noShoes"> 신발 없이</label>
           ${customOpts().map((o, k) => `<label><input type="checkbox" data-opt="c:${k}"> ${esc(o.name)}</label>`).join("")}
-          <button type="button" class="opt-edit edit-only" data-opt-edit title="의상 옵션 추가 · 수정">+ 옵션</button>
+          <button type="button" class="opt-edit edit-only" data-opt-edit data-col="${col}" data-i="${i}" title="의상 옵션 추가 · 수정">+ 옵션</button>
         </div>`
       : "";
     openModal(`<div class="detail">
