@@ -463,9 +463,6 @@
     const item = col === "genres" ? { list: clone(App.data.genres || []) }
       : schema.single ? clone(getPath(App.data, col) || {})
       : isNew ? { ...schema.blank(), ...preset } : clone(getPath(App.data, col)[index]);
-    // 예전 공통 옵션이 남아 있으면 처음 여는 페어에 채워 줌 (저장하면 그 페어 것으로 옮겨짐)
-    const oldOpts = optsOnly && !(item.opts || []).length ? App.data.outfitOpts?.list || [] : [];
-    if (oldOpts.length) item.opts = [...oldOpts];
 
     const fields = schema.fields;
     const parts = fields.map((f) => f.type === "heading"
@@ -686,7 +683,7 @@
               }
               for (const r of remote) if (!had.has(r.name) && !(item.members || []).some((m) => m.name === r.name)) (item.members ||= []).push(r);
             }
-            if (optsOnly) { if (j >= 0) list[j].opts = item.opts; if (oldOpts.length) delete d.outfitOpts; }
+            if (optsOnly) { if (j >= 0) list[j].opts = item.opts; }
             else j >= 0 ? (list[j] = item) : list.push(item);
           }
         });

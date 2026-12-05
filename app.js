@@ -1119,6 +1119,7 @@
     d.links ??= [];
     d.jaktae ??= [];
     d.npc ??= [];
+    delete d.outfitOpts; // 예전 공통 의상 옵션은 버림 (이제 페어마다 따로)
     d.ooc ??= [];
     d.girls ??= [];
     d.genres ??= ["ARCH", "MO1", "月とナイフ", "ETC"];
