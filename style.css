@@ -1786,3 +1786,8 @@ body.admin .cl-up li.custom:hover { background: var(--soft); }
 .gallery-npc .shot .thumb { background: transparent; }
 .gallery-npc .shot .thumb.empty { background: var(--soft); }
 @media (max-width: 760px) { .gallery.gallery-npc { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; } }
+
+/* 의상 옵션: 직접 만든 옵션 + 추가 버튼 (관리자만) */
+.outfit-opts { flex-wrap: wrap; row-gap: 8px; }
+.outfit-opts .opt-edit { display: none; border: 1px dashed var(--line); background: none; border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+body.admin .outfit-opts .opt-edit { display: inline-block; }

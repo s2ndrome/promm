@@ -98,6 +98,11 @@
       title: "Genres", single: true,
       fields: [{ key: "list", label: "장르 (한 줄에 하나, 위에서부터 순서대로)", type: "lines", hint: "장르 이름을 바꾸면 그 장르의 페어도 같이 옮겨져요. 지운 장르의 페어는 메인으로 돌아와요." }],
     },
+    outfitOpts: {
+      title: "Outfit Options", single: true,
+      fields: [{ key: "list", label: "의상 옵션 (한 줄에 하나:  이름 = 태그)", type: "lines",
+        hint: "예) 맨발 = -신발, barefoot  /  안경 벗기 = -glasses  /  수영복 = -상의, -하의, -신발, black bikini. 태그는 쉼표로 나눠요. 앞에 - 를 붙이면 그 말이 들어간 태그를 빼고, -상의 · -하의 · -신발 은 그 부분을 통째로 빼요. 나머지는 의상 뒤에 붙어요." }],
+    },
     links: {
       title: "Link",
       fields: [

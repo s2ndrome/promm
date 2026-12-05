@@ -821,15 +821,37 @@
     </div>`;
   }
 
+  // 직접 만든 의상 옵션: "이름 = 태그, -뺄말, -신발"
+  const PART_KO = { "상의": "top", "하의": "bottom", "신발": "shoes" };
+  function customOpts() {
+    return (App.data.outfitOpts?.list || []).map((l) => {
+      const m = String(l).match(/^(.+?)\s*[=:]\s*(.*)$/);
+      const name = (m ? m[1] : l).trim(), tags = (m ? m[2] : "").split(",").map((t) => t.trim()).filter(Boolean);
+      const drop = tags.filter((t) => t[0] === "-").map((t) => t.slice(1).trim()).filter(Boolean);
+      return { name, add: tags.filter((t) => t[0] !== "-"), parts: drop.map((t) => PART_KO[t]).filter(Boolean), remove: drop.filter((t) => !PART_KO[t]).map((t) => t.toLowerCase()) };
+    }).filter((o) => o.name);
+  }
+  const activeOpts = (opt) => { const all = customOpts(); return [...(opt.custom || [])].map((k) => all[k]).filter(Boolean); };
+  // 고른 옵션의 "-뺄말" 이 들어간 태그를 뺌
+  function stripTags(text, opt) {
+    const rm = activeOpts(opt).flatMap((o) => o.remove);
+    if (!text || !rm.length) return text;
+    return text.split(",").filter((t) => !rm.some((r) => t.toLowerCase().includes(r))).map((t) => t.trim()).filter(Boolean).join(", ");
+  }
   // 상의/하의/신발을 체크박스 설정에 맞춰 합침
   function outfitText(o, opt) {
     if (!o) return "";
-    const parts = [o.top];
+    const act = activeOpts(opt), off = new Set(act.flatMap((x) => x.parts));
+    const parts = [];
+    if (!off.has("top")) parts.push(o.top);
     if (!opt.upper) {
-      parts.push(o.bottom);
-      if (!opt.noShoes) parts.push(o.shoes);
+      if (!off.has("bottom")) parts.push(o.bottom);
+      if (!opt.noShoes && !off.has("shoes")) parts.push(o.shoes);
     }
-    return parts.map((t) => (t || "").trim()).filter(Boolean).join(" ");
+    let t = stripTags(parts.map((x) => (x || "").trim()).filter(Boolean).join(" "), opt);
+    const add = act.flatMap((x) => x.add).join(", ");
+    if (add) t = t ? `${t.replace(/[,\s]+$/, "")}, ${add}` : add;
+    return t;
   }
 
   // 지금 열려 있는 팝업 상태
@@ -861,12 +883,14 @@
       return showGalleryPrompt(App.data[col][i]);
     }
     if (col === "pairs") sub = `${people[0].name || ""} × ${people[1].name || ""}`;
-    detail = { people, variants, image, title, sel: -1, opt: { upper: false, noShoes: false } };
+    detail = { people, variants, image, title, sel: -1, opt: { upper: false, noShoes: false, custom: new Set() } };
     const tabs = variants.length
       ? `<div class="variants">${variants.map((v, k) => `<button type="button" class="vtab" data-variant="${k}">${esc(v.label || "의상")}${v.sub ? ` <em>${esc(v.sub)}</em>` : ""}</button>`).join("")}</div>
         <div class="outfit-opts" hidden>
           <label><input type="checkbox" data-opt="upper"> 상반신만</label>
           <label><input type="checkbox" data-opt="noShoes"> 신발 없이</label>
+          ${customOpts().map((o, k) => `<label><input type="checkbox" data-opt="c:${k}"> ${esc(o.name)}</label>`).join("")}
+          <button type="button" class="opt-edit" data-act="add" data-col="outfitOpts" title="의상 옵션 추가 · 수정">+ 옵션</button>
         </div>`
       : "";
     openModal(`<div class="detail">
@@ -965,7 +989,7 @@
     const v = variants[sel];
     document.getElementById("detail-img").innerHTML = thumb(v?.image || detail.image, detail.title);
     document.getElementById("detail-prompts").innerHTML =
-      people.map((p) => promptBlock(p.name, p.base, outfitText(v?.[p.k], opt))).join("");
+      people.map((p) => promptBlock(p.name, v ? stripTags(p.base, opt) : p.base, outfitText(v?.[p.k], opt))).join("");
     document.querySelectorAll(".vtab").forEach((b) => b.classList.toggle("active", Number(b.dataset.variant) === sel));
     const opts = document.querySelector(".outfit-opts");
     if (opts) {
@@ -1039,7 +1063,9 @@
     if (vt) return selectVariant(Number(vt.dataset.variant));
     const op = e.target.closest("[data-opt]");
     if (op) {
-      detail.opt[op.dataset.opt] = op.checked;
+      const ck = op.dataset.opt;
+      if (ck.startsWith("c:")) op.checked ? detail.opt.custom.add(+ck.slice(2)) : detail.opt.custom.delete(+ck.slice(2));
+      else detail.opt[ck] = op.checked;
       return renderDetail();
     }
     const cp = e.target.closest("[data-copy]");
