@@ -18,7 +18,7 @@
         { key: "female.base", label: "여캐 외형 프롬프트 (첫 단락)", type: "textarea" },
         { key: "_h_info", label: "PAIR INFO", type: "heading" },
         { key: "info.intro", label: "페어 설명", type: "textarea" },
-        { key: "_h_male", label: "남캐 프로필", type: "heading" },
+        { key: "_h_male", label: "남캐 프로필", type: "heading", fold: true },
         { key: "male.profile.photo", label: "증명사진", type: "image" },
         { key: "male.profile.photoPrompt", label: "공식 프롬프트 (PAIR INFO 에서 증명사진을 누르면 나와요)", type: "textarea" },
         { key: "male.profile.codename", label: "코드네임", type: "text" },
@@ -30,7 +30,7 @@
         { key: "male.profile.personality", label: "성격", type: "textarea" },
         { key: "male.profile.secret", label: "비밀 설정", type: "textarea" },
         { key: "male.profile.tmi", label: "TMI", type: "textarea" },
-        { key: "_h_female", label: "여캐 프로필", type: "heading" },
+        { key: "_h_female", label: "여캐 프로필", type: "heading", fold: true },
         { key: "female.profile.photo", label: "증명사진", type: "image" },
         { key: "female.profile.photoPrompt", label: "공식 프롬프트 (PAIR INFO 에서 증명사진을 누르면 나와요)", type: "textarea" },
         { key: "female.profile.codename", label: "코드네임", type: "text" },
@@ -59,7 +59,7 @@
         { key: "tag", label: "태그 (카드 왼쪽 위)", type: "text", row: 1 },
         { key: "image", label: "사진", type: "image" },
         { key: "female.base", label: "외형 프롬프트 (첫 단락)", type: "textarea" },
-        { key: "_h_profile", label: "PROFILE", type: "heading" },
+        { key: "_h_profile", label: "PROFILE", type: "heading", fold: true },
         { key: "info.intro", label: "캐릭터 설명", type: "textarea" },
         { key: "female.profile.photo", label: "증명사진", type: "image" },
         { key: "female.profile.photoPrompt", label: "공식 프롬프트 (PROFILE 에서 증명사진을 누르면 나와요)", type: "textarea" },
@@ -443,6 +443,15 @@
       ? `<div class="field">${fieldHtml(f, getPath(item, f.key))}${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}</div>`
       : `<div class="field" ${f.showIf ? `data-show-if="${f.showIf}"` : ""} ${f.hideIf ? `data-hide-if="${f.hideIf}"` : ""}><label>${esc(f.label)}</label>${fieldHtml(f, getPath(item, f.key))}${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}</div>`
     );
+
+    // fold 제목: 다음 제목(또는 의상 칸) 전까지 접은 글로 묶음
+    fields.forEach((f, k) => {
+      if (f.type !== "heading" || !f.fold) return;
+      let end = k + 1;
+      while (end < fields.length && fields[end].type !== "heading" && fields[end].type !== "variants") end++;
+      parts[k] = `<details class="form-fold"><summary>${esc(f.label)}</summary><div class="form-fold-body">`;
+      parts[end - 1] += "</div></details>";
+    });
 
     // row 가 같은 칸끼리 한 줄로 묶음
     for (let k = 0; k < fields.length; k++) {

@@ -1803,3 +1803,11 @@ body.can-edit .outfit-opts .opt-edit { display: inline-block; }
 .field-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .field-row .field select, .field-row .field input { width: 100%; min-width: 0; }
 @media (max-width: 560px) { .field-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .field-row .field:first-child { grid-column: 1 / -1; } }
+
+/* 편집 폼: 남캐 / 여캐 프로필 접은 글 */
+.form-fold { border: 1px solid var(--line); border-radius: 14px; margin: 22px 0 16px; }
+.form-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-family: var(--brand); font-size: 12px; letter-spacing: .2em; }
+.form-fold > summary::-webkit-details-marker { display: none; }
+.form-fold > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid var(--text-2); border-bottom: 1.5px solid var(--text-2); transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.form-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.form-fold-body { padding: 4px 16px 4px; }
