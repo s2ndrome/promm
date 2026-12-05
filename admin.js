@@ -12,13 +12,13 @@
         { key: "genre", label: "장르", type: "genre", row: 1 },
         { key: "tag", label: "태그 (카드 왼쪽 위)", type: "text", row: 1 },
         { key: "image", label: "페어 사진", type: "image" },
-        { key: "male.name", label: "남캐 이름", type: "text" },
-        { key: "male.base", label: "남캐 외형 프롬프트 (첫 단락)", type: "textarea" },
-        { key: "female.name", label: "여캐 이름", type: "text" },
-        { key: "female.base", label: "여캐 외형 프롬프트 (첫 단락)", type: "textarea" },
+        { key: "male.name", label: "A 이름", type: "text" },
+        { key: "male.base", label: "A 외형 프롬프트 (첫 단락)", type: "textarea" },
+        { key: "female.name", label: "B 이름", type: "text" },
+        { key: "female.base", label: "B 외형 프롬프트 (첫 단락)", type: "textarea" },
         { key: "_h_info", label: "PAIR INFO", type: "heading" },
         { key: "info.intro", label: "페어 설명", type: "textarea" },
-        { key: "_h_male", label: "남캐 프로필", type: "heading", fold: true },
+        { key: "_h_male", label: "A 프로필", type: "heading", fold: true },
         { key: "male.profile.photo", label: "증명사진", type: "image" },
         { key: "male.profile.photoPrompt", label: "공식 프롬프트 (PAIR INFO 에서 증명사진을 누르면 나와요)", type: "textarea" },
         { key: "male.profile.codename", label: "코드네임", type: "text" },
@@ -30,7 +30,7 @@
         { key: "male.profile.personality", label: "성격", type: "textarea" },
         { key: "male.profile.secret", label: "비밀 설정", type: "textarea" },
         { key: "male.profile.tmi", label: "TMI", type: "textarea" },
-        { key: "_h_female", label: "여캐 프로필", type: "heading", fold: true },
+        { key: "_h_female", label: "B 프로필", type: "heading", fold: true },
         { key: "female.profile.photo", label: "증명사진", type: "image" },
         { key: "female.profile.photoPrompt", label: "공식 프롬프트 (PAIR INFO 에서 증명사진을 누르면 나와요)", type: "textarea" },
         { key: "female.profile.codename", label: "코드네임", type: "text" },
@@ -351,7 +351,7 @@
         <button type="button" class="pill-btn v-remove">삭제</button>
       </div>
       <div class="v-body">
-      ${solo ? person("female", "의상") : person("male", "남캐 의상") + person("female", "여캐 의상")}
+      ${solo ? person("female", "의상") : person("male", "A 의상") + person("female", "B 의상")}
       <div class="img-field">
         <div class="preview" style="${v.image ? `background-image:url('${esc(App.mediaUrl(v.image))}')` : ""}"></div>
         <div><input type="file" class="v-file" accept="image/*">

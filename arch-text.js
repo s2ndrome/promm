@@ -72,7 +72,7 @@
 
   // 페어 · ONLY GIRL 에 적힌 캐릭터 프로필
   const LABELS = { realname: "이름", team: "소속", grade: "등급", element: "속성", age: "나이" };
-  const blank = (v) => !v || /^(남캐|여캐) (이름|캐릭터 프롬프트)$|^(남자|여자) 캐릭터 프롬프트$|^캐릭터 이름$/.test(String(v).trim());
+  const blank = (v) => !v || /^(남캐|여캐|A|B) (이름|캐릭터 프롬프트)$|^(남자|여자) 캐릭터 프롬프트$|^캐릭터 이름$/.test(String(v).trim());
   function charText(c, pair, partner) {
     const pr = c.profile || {}, lb = pr.labels || {};
     let o = "";
