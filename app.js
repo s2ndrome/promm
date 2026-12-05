@@ -288,7 +288,7 @@
     if (relGenre && relGenre !== "ONLY GIRL" && !genres.includes(relGenre)) relGenre = null;
     const chips = [...genres, "ONLY GIRL"].map((g) => `<button type="button" class="chip ${relGenre === g ? "on" : ""}" data-rel-genre="${esc(g)}">${esc(g)}</button>`).join("");
     return `
-      <div class="adm-bar">${addBtn("pairs", "페어 추가")}${addBtn("genres", "장르 관리")}<span class="owner-only">${addBtn("site", "사이트 정보")}</span></div>
+      <div class="adm-bar">${addBtn("pairs", "페어 추가")}${addBtn("genres", "장르 관리")}${addBtn("outfitOpts", "의상 옵션")}<span class="owner-only">${addBtn("site", "사이트 정보")}</span></div>
       <div class="row-head"><span>more pairs <i>›</i></span><span>( ${mainIdx.length} )</span></div>
       ${mainIdx.length ? `<div class="mini-grid">${mainIdx.map((i) => mini("pairs", pairs[i], i)).join("")}</div>` : ""}
       <div class="rel-wrap">
@@ -890,7 +890,7 @@
           <label><input type="checkbox" data-opt="upper"> 상반신만</label>
           <label><input type="checkbox" data-opt="noShoes"> 신발 없이</label>
           ${customOpts().map((o, k) => `<label><input type="checkbox" data-opt="c:${k}"> ${esc(o.name)}</label>`).join("")}
-          <button type="button" class="opt-edit" data-act="add" data-col="outfitOpts" title="의상 옵션 추가 · 수정">+ 옵션</button>
+          <button type="button" class="opt-edit edit-only" data-opt-edit title="의상 옵션 추가 · 수정">+ 옵션</button>
         </div>`
       : "";
     openModal(`<div class="detail">

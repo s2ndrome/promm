@@ -722,6 +722,13 @@
     };
   }
 
+  // 의상 팝업의 "+ 옵션": 편집 모드가 아니어도 편집 권한이 있으면 바로 열림
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-opt-edit]") || App.rank < 3) return;
+    e.preventDefault();
+    openEditor("outfitOpts", 0);
+  });
+
   // ---------- admin buttons ----------
   document.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-act]");
