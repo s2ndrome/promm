@@ -288,7 +288,7 @@
     if (relGenre && relGenre !== "ONLY GIRL" && !genres.includes(relGenre)) relGenre = null;
     const chips = [...genres, "ONLY GIRL"].map((g) => `<button type="button" class="chip ${relGenre === g ? "on" : ""}" data-rel-genre="${esc(g)}">${esc(g)}</button>`).join("");
     return `
-      <div class="adm-bar">${addBtn("pairs", "페어 추가")}${addBtn("genres", "장르 관리")}${addBtn("outfitOpts", "의상 옵션")}<span class="owner-only">${addBtn("site", "사이트 정보")}</span></div>
+      <div class="adm-bar">${addBtn("pairs", "페어 추가")}${addBtn("genres", "장르 관리")}<span class="owner-only">${addBtn("site", "사이트 정보")}</span></div>
       <div class="row-head"><span>more pairs <i>›</i></span><span>( ${mainIdx.length} )</span></div>
       ${mainIdx.length ? `<div class="mini-grid">${mainIdx.map((i) => mini("pairs", pairs[i], i)).join("")}</div>` : ""}
       <div class="rel-wrap">
