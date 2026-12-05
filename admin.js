@@ -101,7 +101,7 @@
     outfitOpts: {
       title: "Outfit Options", single: true,
       fields: [{ key: "list", label: "의상 옵션", type: "opts",
-        hint: "체크하면 '붙일 태그'는 의상 뒤에 붙고, '뺄 태그'는 그 말이 들어간 태그를 빼요 (쉼표로 여러 개). 상의 · 하의 · 신발 체크는 그 부분을 통째로 빼요." }],
+        hint: "'A 만' / 'B 만' 을 고르면 그 캐릭터 프롬프트에만 적용돼요 (ONLY GIRL 은 B). 체크하면 '붙일 태그'는 의상 뒤에 붙고, '뺄 태그'는 그 말이 들어간 태그를 빼요 (쉼표로 여러 개). 상의 · 하의 · 신발 체크는 그 부분을 통째로 빼요." }],
     },
     links: {
       title: "Link",
@@ -386,9 +386,11 @@
     const m = String(line).match(/^(.+?)\s*[=:]\s*(.*)$/);
     const name = (m ? m[1] : line).trim(), tags = (m ? m[2] : "").split(",").map((t) => t.trim()).filter(Boolean);
     const minus = tags.filter((t) => t[0] === "-").map((t) => t.slice(1).trim());
-    const add = tags.filter((t) => t[0] !== "-").join(", "), rm = minus.filter((t) => !OPT_PARTS.includes(t)).join(", ");
+    const who = (tags.find((t) => /^@[AB]$/i.test(t)) || "").slice(1).toUpperCase();
+    const add = tags.filter((t) => t[0] !== "-" && t[0] !== "@").join(", "), rm = minus.filter((t) => !OPT_PARTS.includes(t)).join(", ");
     return `<div class="opt-row">
-      <input type="text" class="o-name" placeholder="이름 (예: 맨발)" value="${esc(name)}">
+      <div class="o-head"><input type="text" class="o-name" placeholder="이름 (예: 맨발)" value="${esc(name)}">
+        <select class="o-who">${[["", "A · B 둘 다"], ["A", "A 만"], ["B", "B 만"]].map(([v, l]) => `<option value="${v}" ${who === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <input type="text" class="o-add-tags" placeholder="붙일 태그 (예: barefoot)" value="${esc(add)}">
       <input type="text" class="o-rm-tags" placeholder="뺄 태그 (예: glasses)" value="${esc(rm)}">
       <div class="o-parts"><span>통째로 빼기</span>${OPT_PARTS.map((p) => `<label><input type="checkbox" value="${p}" ${minus.includes(p) ? "checked" : ""}> ${p}</label>`).join("")}
@@ -398,8 +400,9 @@
   function optLine(row) {
     const name = row.querySelector(".o-name").value.trim().replace(/[=:]/g, " ");
     if (!name) return "";
-    const split = (v) => v.split(",").map((t) => t.trim().replace(/^-+/, "")).filter(Boolean);
-    const tags = [...[...row.querySelectorAll(".o-parts input:checked")].map((c) => `-${c.value}`),
+    const split = (v) => v.split(",").map((t) => t.trim().replace(/^[-@]+/, "")).filter(Boolean);
+    const who = row.querySelector(".o-who").value;
+    const tags = [...(who ? [`@${who}`] : []), ...[...row.querySelectorAll(".o-parts input:checked")].map((c) => `-${c.value}`),
       ...split(row.querySelector(".o-rm-tags").value).map((t) => `-${t}`), ...split(row.querySelector(".o-add-tags").value)];
     return `${name} = ${tags.join(", ")}`;
   }

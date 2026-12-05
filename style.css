@@ -1813,7 +1813,9 @@ body.can-edit .outfit-opts .opt-edit { display: inline-block; }
 .form-fold-body { padding: 4px 16px 4px; }
 
 /* 의상 옵션 편집: 한 옵션 = 한 박스 */
-.opt-row { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.opt-row { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.opt-row .o-head { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.opt-row .o-who { width: auto; min-width: 120px; }
 .opt-row input[type="text"] { min-width: 0; width: 100%; }
 .o-parts { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
 .o-parts > span { color: var(--muted); font-size: 12px; }

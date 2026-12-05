@@ -827,28 +827,30 @@
     return (App.data.outfitOpts?.list || []).map((l) => {
       const m = String(l).match(/^(.+?)\s*[=:]\s*(.*)$/);
       const name = (m ? m[1] : l).trim(), tags = (m ? m[2] : "").split(",").map((t) => t.trim()).filter(Boolean);
+      const who = (tags.find((t) => /^@[AB]$/i.test(t)) || "").slice(1).toUpperCase();
       const drop = tags.filter((t) => t[0] === "-").map((t) => t.slice(1).trim()).filter(Boolean);
-      return { name, add: tags.filter((t) => t[0] !== "-"), parts: drop.map((t) => PART_KO[t]).filter(Boolean), remove: drop.filter((t) => !PART_KO[t]).map((t) => t.toLowerCase()) };
+      return { name, who, add: tags.filter((t) => t[0] !== "-" && t[0] !== "@"), parts: drop.map((t) => PART_KO[t]).filter(Boolean), remove: drop.filter((t) => !PART_KO[t]).map((t) => t.toLowerCase()) };
     }).filter((o) => o.name);
   }
-  const activeOpts = (opt) => { const all = customOpts(); return [...(opt.custom || [])].map((k) => all[k]).filter(Boolean); };
+  // 고른 옵션 중 이 캐릭터(male = A, female = B)에 붙는 것만
+  const activeOpts = (opt, k) => { const all = customOpts(), me = k === "male" ? "A" : "B"; return [...(opt.custom || [])].map((n) => all[n]).filter((o) => o && (!o.who || o.who === me)); };
   // 고른 옵션의 "-뺄말" 이 들어간 태그를 뺌
-  function stripTags(text, opt) {
-    const rm = activeOpts(opt).flatMap((o) => o.remove);
+  function stripTags(text, opt, k) {
+    const rm = activeOpts(opt, k).flatMap((o) => o.remove);
     if (!text || !rm.length) return text;
     return text.split(",").filter((t) => !rm.some((r) => t.toLowerCase().includes(r))).map((t) => t.trim()).filter(Boolean).join(", ");
   }
   // 상의/하의/신발을 체크박스 설정에 맞춰 합침
-  function outfitText(o, opt) {
+  function outfitText(o, opt, k) {
     if (!o) return "";
-    const act = activeOpts(opt), off = new Set(act.flatMap((x) => x.parts));
+    const act = activeOpts(opt, k), off = new Set(act.flatMap((x) => x.parts));
     const parts = [];
     if (!off.has("top")) parts.push(o.top);
     if (!opt.upper) {
       if (!off.has("bottom")) parts.push(o.bottom);
       if (!opt.noShoes && !off.has("shoes")) parts.push(o.shoes);
     }
-    let t = stripTags(parts.map((x) => (x || "").trim()).filter(Boolean).join(" "), opt);
+    let t = stripTags(parts.map((x) => (x || "").trim()).filter(Boolean).join(" "), opt, k);
     const add = act.flatMap((x) => x.add).join(", ");
     if (add) t = t ? `${t.replace(/[,\s]+$/, "")}, ${add}` : add;
     return t;
@@ -989,7 +991,7 @@
     const v = variants[sel];
     document.getElementById("detail-img").innerHTML = thumb(v?.image || detail.image, detail.title);
     document.getElementById("detail-prompts").innerHTML =
-      people.map((p) => promptBlock(p.name, v ? stripTags(p.base, opt) : p.base, outfitText(v?.[p.k], opt))).join("");
+      people.map((p) => promptBlock(p.name, v ? stripTags(p.base, opt, p.k) : p.base, outfitText(v?.[p.k], opt, p.k))).join("");
     document.querySelectorAll(".vtab").forEach((b) => b.classList.toggle("active", Number(b.dataset.variant) === sel));
     const opts = document.querySelector(".outfit-opts");
     if (opts) {
