@@ -100,8 +100,8 @@
     },
     outfitOpts: {
       title: "Outfit Options", single: true,
-      fields: [{ key: "list", label: "의상 옵션 (한 줄에 하나:  이름 = 태그)", type: "lines",
-        hint: "예) 맨발 = -신발, barefoot  /  안경 벗기 = -glasses  /  수영복 = -상의, -하의, -신발, black bikini. 태그는 쉼표로 나눠요. 앞에 - 를 붙이면 그 말이 들어간 태그를 빼고, -상의 · -하의 · -신발 은 그 부분을 통째로 빼요. 나머지는 의상 뒤에 붙어요." }],
+      fields: [{ key: "list", label: "의상 옵션", type: "opts",
+        hint: "체크하면 '붙일 태그'는 의상 뒤에 붙고, '뺄 태그'는 그 말이 들어간 태그를 빼요 (쉼표로 여러 개). 상의 · 하의 · 신발 체크는 그 부분을 통째로 빼요." }],
     },
     links: {
       title: "Link",
@@ -380,6 +380,30 @@
     </div>`;
   }
 
+  // 의상 옵션 한 줄 ("이름 = -신발, -glasses, barefoot") ⇄ 입력칸
+  const OPT_PARTS = ["상의", "하의", "신발"];
+  function optRow(line = "") {
+    const m = String(line).match(/^(.+?)\s*[=:]\s*(.*)$/);
+    const name = (m ? m[1] : line).trim(), tags = (m ? m[2] : "").split(",").map((t) => t.trim()).filter(Boolean);
+    const minus = tags.filter((t) => t[0] === "-").map((t) => t.slice(1).trim());
+    const add = tags.filter((t) => t[0] !== "-").join(", "), rm = minus.filter((t) => !OPT_PARTS.includes(t)).join(", ");
+    return `<div class="opt-row">
+      <input type="text" class="o-name" placeholder="이름 (예: 맨발)" value="${esc(name)}">
+      <input type="text" class="o-add-tags" placeholder="붙일 태그 (예: barefoot)" value="${esc(add)}">
+      <input type="text" class="o-rm-tags" placeholder="뺄 태그 (예: glasses)" value="${esc(rm)}">
+      <div class="o-parts"><span>통째로 빼기</span>${OPT_PARTS.map((p) => `<label><input type="checkbox" value="${p}" ${minus.includes(p) ? "checked" : ""}> ${p}</label>`).join("")}
+        <button type="button" class="pill-btn o-remove">삭제</button></div>
+    </div>`;
+  }
+  function optLine(row) {
+    const name = row.querySelector(".o-name").value.trim().replace(/[=:]/g, " ");
+    if (!name) return "";
+    const split = (v) => v.split(",").map((t) => t.trim().replace(/^-+/, "")).filter(Boolean);
+    const tags = [...[...row.querySelectorAll(".o-parts input:checked")].map((c) => `-${c.value}`),
+      ...split(row.querySelector(".o-rm-tags").value).map((t) => `-${t}`), ...split(row.querySelector(".o-add-tags").value)];
+    return `${name} = ${tags.join(", ")}`;
+  }
+
   function fieldHtml(f, val) {
     const name = `f:${f.key}`;
     if (f.type === "variants")
@@ -395,6 +419,9 @@
       const gs = App.data.genres || [];
       return `<select name="${name}"><option value="">메인 (장르 없음)</option>${gs.map((g) => `<option value="${esc(g)}" ${g === val ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>`;
     }
+    if (f.type === "opts")
+      return `<div class="opt-list">${(val?.length ? val : [""]).map(optRow).join("")}</div>
+        <button type="button" class="pill-btn o-add">+ 옵션 추가</button>`;
     if (f.type === "lines")
       return `<textarea name="${name}">${esc((val || []).join("\n"))}</textarea>`;
     if (f.type === "checkbox")
@@ -540,6 +567,13 @@
         vl.insertAdjacentHTML("beforeend", variantHtml({}, vl.hasAttribute("data-solo"), true));
         vl.lastElementChild.querySelector(".v-label").focus();
       }
+      if (e.target.closest(".o-add")) {
+        const ol = form.querySelector(".opt-list");
+        ol.insertAdjacentHTML("beforeend", optRow());
+        ol.lastElementChild.querySelector(".o-name").focus();
+      }
+      const orm = e.target.closest(".o-remove");
+      if (orm) orm.closest(".opt-row").remove();
       const fold = e.target.closest(".v-fold");
       if (fold) fold.closest(".variant-edit").classList.toggle("open");
       if (e.target.closest(".m-add")) form.querySelector(".member-edit-list").insertAdjacentHTML("beforeend", memberHtml());
@@ -593,6 +627,8 @@
             } else if (isNew && !getPath(item, f.key) && (col === "gallery" || col === "jaktae" || col === "npc")) {
               throw new Error("사진 파일을 골라주세요.");
             }
+          } else if (f.type === "opts") {
+            setPath(item, f.key, [...form.querySelectorAll(".opt-row")].map(optLine).filter(Boolean));
           } else if (f.type === "lines") {
             setPath(item, f.key, [...new Set(el.value.split("\n").map((x) => x.trim()).filter(Boolean))]);
           } else if (f.type === "idrow") {
