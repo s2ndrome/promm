@@ -101,7 +101,7 @@
     // 페어 / ONLY GIRL 한 개의 의상 옵션 (그 항목의 opts 만 고침)
     outfitOpts: {
       title: "Outfit Options",
-      fields: [{ key: "opts", label: "이 페어에만 보이는 옵션", type: "opts",
+      fields: [{ key: "opts", label: "이 의상에만 보이는 옵션", type: "opts",
         hint: "'A 만' / 'B 만' 을 고르면 그 캐릭터 프롬프트에만 적용돼요 (ONLY GIRL 은 B). 체크하면 '붙일 태그'는 의상 뒤에 붙고, '뺄 태그'는 그 말이 들어간 태그를 빼요 (쉼표로 여러 개). 상의 · 하의 · 신발 체크는 그 부분을 통째로 빼요." }],
     },
     links: {
@@ -344,7 +344,7 @@
     const person = (k, label) => `<span class="v-cap">${label}</span>
       ${PARTS.map(([part, name]) => `<div class="v-part"><span>${name}</span>
         <input type="text" class="v-${k}-${part}" value="${esc(v[k]?.[part])}"></div>`).join("")}`;
-    return `<div class="variant-edit ${open ? "open" : ""}" data-image="${esc(v.image || "")}">
+    return `<div class="variant-edit ${open ? "open" : ""}" data-image="${esc(v.image || "")}" data-opts="${esc(JSON.stringify(v.opts || []))}">
       <div class="variant-top">
         <button type="button" class="v-fold" aria-label="펼치기 / 접기"><i></i></button>
         <input type="text" class="v-label" placeholder="의상 이름 (예: 사복)" value="${esc(v.label)}">
@@ -463,6 +463,9 @@
     const item = col === "genres" ? { list: clone(App.data.genres || []) }
       : schema.single ? clone(getPath(App.data, col) || {})
       : isNew ? { ...schema.blank(), ...preset } : clone(getPath(App.data, col)[index]);
+    // 의상 옵션: 고른 의상 하나의 옵션만 고침
+    const vi = preset._v, vLabel = optsOnly ? item.variants?.[vi]?.label || "" : "";
+    if (optsOnly) item.opts = clone(item.variants?.[vi]?.opts || []);
 
     const fields = schema.fields;
     const parts = fields.map((f) => f.type === "heading"
@@ -497,7 +500,7 @@
 
     App.openModal(`<form class="form" id="edit-form">
       <h2>${isNew ? "ADD" : "EDIT"} ${esc(schema.title).toUpperCase()}</h2>
-      <p class="desc">${esc(optsOnly ? `${item.title || item.female?.name || ""} 에만 보이는 옵션이에요.` : schema.hint || "저장하면 바로 반영돼요.")}</p>
+      <p class="desc">${esc(optsOnly ? `${item.title || item.female?.name || ""} · ${vLabel} 의상에만 보이는 옵션이에요.` : schema.hint || "저장하면 바로 반영돼요.")}</p>
       ${parts.join("")}
       <div class="form-actions">
         <button type="button" class="pill-btn" data-close>Cancel</button>
@@ -613,6 +616,8 @@
                 sub: box.querySelector(".v-sub").value.trim(),
                 image: box.dataset.image || "",
               };
+              // 의상 옵션은 편집 창에 없으니 그대로 유지
+              try { const o = JSON.parse(box.dataset.opts || "[]"); if (o.length) v.opts = o; } catch {}
               const who = f.solo ? ["female"] : ["male", "female"];
               for (const k of who)
                 v[k] = Object.fromEntries(PARTS.map(([part]) => [part, box.querySelector(`.v-${k}-${part}`).value.trim()]));
@@ -683,7 +688,13 @@
               }
               for (const r of remote) if (!had.has(r.name) && !(item.members || []).some((m) => m.name === r.name)) (item.members ||= []).push(r);
             }
-            if (optsOnly) { if (j >= 0) list[j].opts = item.opts; }
+            if (optsOnly) {
+              const vs = j >= 0 ? list[j].variants || [] : [];
+              // 그 사이 의상 순서가 바뀌었으면 이름으로 찾음
+              const vv = vs[vi]?.label === vLabel ? vs[vi] : vs.find((x) => x.label === vLabel);
+              if (!vv) throw new Error("그 의상을 찾지 못했어요. 새로고침 후 다시 해주세요.");
+              vv.opts = item.opts;
+            }
             else j >= 0 ? (list[j] = item) : list.push(item);
           }
         });
@@ -778,7 +789,8 @@
     if (!e.target.closest("[data-opt-edit]") || App.rank < 3) return;
     e.preventDefault();
     const b = e.target.closest("[data-opt-edit]");
-    openEditor(b.dataset.col, Number(b.dataset.i), {}, "outfitOpts");
+    if (Number(b.dataset.v) < 0) return;
+    openEditor(b.dataset.col, Number(b.dataset.i), { _v: Number(b.dataset.v) }, "outfitOpts");
   });
 
   // ---------- admin buttons ----------

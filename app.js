@@ -823,10 +823,10 @@
 
   // 직접 만든 의상 옵션: "이름 = 태그, -뺄말, -신발"
   const PART_KO = { "상의": "top", "하의": "bottom", "신발": "shoes" };
-  // 옵션은 페어 / ONLY GIRL 마다 따로 (item.opts)
+  // 옵션은 의상(제복 · 사복 …)마다 따로 (variants[k].opts)
   function customOpts() {
-    const it = detail && App.data[detail.col]?.[detail.i];
-    return (it?.opts || []).map((l) => {
+    const v = detail && App.data[detail.col]?.[detail.i]?.variants?.[detail.sel];
+    return (v?.opts || []).map((l) => {
       const m = String(l).match(/^(.+?)\s*[=:]\s*(.*)$/);
       const name = (m ? m[1] : l).trim(), tags = (m ? m[2] : "").split(",").map((t) => t.trim()).filter(Boolean);
       const who = (tags.find((t) => /^@[AB]$/i.test(t)) || "").slice(1).toUpperCase();
@@ -893,8 +893,8 @@
         <div class="outfit-opts" hidden>
           <label><input type="checkbox" data-opt="upper"> 상반신만</label>
           <label><input type="checkbox" data-opt="noShoes"> 신발 없이</label>
-          ${customOpts().map((o, k) => `<label><input type="checkbox" data-opt="c:${k}"> ${esc(o.name)}</label>`).join("")}
-          <button type="button" class="opt-edit edit-only" data-opt-edit data-col="${col}" data-i="${i}" title="의상 옵션 추가 · 수정">+ 옵션</button>
+          <span class="opt-custom"></span>
+          <button type="button" class="opt-edit edit-only" data-opt-edit data-col="${col}" data-i="${i}" data-v="-1" title="의상 옵션 추가 · 수정">+ 옵션</button>
         </div>`
       : "";
     openModal(`<div class="detail">
@@ -1000,11 +1000,15 @@
       opts.hidden = !v;
       const shoes = opts.querySelector('[data-opt="noShoes"]');
       shoes.disabled = opt.upper; // 상반신만이면 신발은 이미 빠짐
+      // 이 의상의 옵션 체크박스
+      opts.querySelector(".opt-custom").innerHTML = customOpts().map((o, k) => `<label><input type="checkbox" data-opt="c:${k}" ${opt.custom.has(k) ? "checked" : ""}> ${esc(o.name)}</label>`).join("");
+      opts.querySelector("[data-opt-edit]").dataset.v = sel;
     }
   }
 
   function selectVariant(k) {
     detail.sel = detail.sel === k ? -1 : k; // 같은 칩을 다시 누르면 의상 끄기
+    detail.opt.custom.clear(); // 옵션은 의상마다 다름
     renderDetail();
   }
 
