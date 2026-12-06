@@ -1,8 +1,3 @@
-@font-face { font-family: "Paperlogy NN"; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Paperlogy NN"; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Paperlogy NN"; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Paperlogy NN"; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: swap; }
-@font-face { font-family: "Paperlogy NN"; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2") format("woff2"); font-weight: 900; font-display: swap; }
 
 :root {
   --bg: #ffffff;
@@ -14,8 +9,8 @@
   --surface: #ffffff;
   --text-2: #555555;
   --on-ink: #ffffff;
-  --sans: "Poppins", "Noto Sans KR", sans-serif;
-  --brand: "Montserrat", "Noto Sans KR", sans-serif;
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --brand: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -498,8 +493,8 @@ button.id-photo:hover .id-photo-hint, button.id-photo:focus-visible .id-photo-hi
   border: 1px solid #333; background: var(--surface); color: var(--ink); text-decoration: none; transition: background .25s, color .25s; }
 .lk-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .lk-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; border: 1px solid var(--dot); transition: background .25s; }
-.lk-host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 8px; font-weight: 300; letter-spacing: .03em; color: var(--text-2); }
-.lk-title { font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 14px; font-weight: 300; line-height: 1.1; letter-spacing: .01em; overflow-wrap: anywhere; }
+.lk-host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 8px; font-weight: 300; letter-spacing: .03em; color: var(--text-2); }
+.lk-title { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 14px; font-weight: 300; line-height: 1.1; letter-spacing: .01em; overflow-wrap: anywhere; }
 .lk:hover .lk-dot { background: var(--dot); }
 .lk:hover { background: var(--soft); }
 .link-card .adm-tools { top: auto; bottom: 4px; right: 4px; transform: scale(.7); transform-origin: right bottom; }
@@ -511,8 +506,8 @@ button.id-photo:hover .id-photo-hint, button.id-photo:focus-visible .id-photo-hi
 body.world-mode {
   --w-bg: #06070a; --w-ink: #ece6d8; --w-dim: #9c968a; --w-line: rgba(236, 230, 216, .12);
   --w-gold: #d9d9d9; --w-gold-2: #ffffff; --w-panel: rgba(255, 255, 255, .03);
-  --w-display: "Paperlogy", "Paperlogy NN", "Pretendard Variable", Pretendard, sans-serif;
-  --w-body: "Pretendard Variable", Pretendard, -apple-system, sans-serif;
+  --w-display: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --w-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   background: var(--w-bg); color: var(--w-ink);
 }
 body.world-mode .top .nav-link { color: var(--w-dim); }
@@ -918,10 +913,10 @@ body.admin .w-team header { padding-right: 160px; }
 .modal-box.rel-box { width: min(1040px, 100%); background: #08090c; color: #ece6d8; box-shadow: 0 30px 90px rgba(0, 0, 0, .6); border: 1px solid rgba(255, 255, 255, .1); }
 .modal-box.rel-box .modal-close { background: rgba(20, 21, 26, .9); color: #ddd; border-color: rgba(255, 255, 255, .16); }
 .modal-box.rel-box .modal-close:hover { background: #fff; color: #111; }
-.rel-pop { padding: 30px 30px 26px; font-family: "Pretendard Variable", Pretendard, sans-serif; }
+.rel-pop { padding: 30px 30px 26px; font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
 .rel-head { text-align: center; margin-bottom: 18px; }
 .rel-head p { margin: 0; font-size: 11px; letter-spacing: .3em; color: #8d8a84; }
-.rel-head h2 { margin: 6px 0 4px; font-family: "Paperlogy", "Pretendard Variable", sans-serif; font-size: 26px; font-weight: 700; letter-spacing: .14em; color: #fff; }
+.rel-head h2 { margin: 6px 0 4px; font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 26px; font-weight: 700; letter-spacing: .14em; color: #fff; }
 .rel-head span { display: inline-block; padding: 3px 12px; border: 1px solid rgba(255, 255, 255, .2); font-size: 11px; letter-spacing: .3em; color: #cfcfcf; }
 .rel-canvas {
   position: relative; aspect-ratio: 16 / 10; overflow: hidden; user-select: none; -webkit-user-select: none;
@@ -939,7 +934,7 @@ body.admin .rel-node { cursor: grab; touch-action: none; }
 .rel-ph { width: 76px; height: 76px; border-radius: 50%; overflow: hidden; flex: none; background: #15161b; border: 2px solid #08090c; box-shadow: 0 0 0 2px var(--el), 0 8px 22px rgba(0, 0, 0, .6); }
 .rel-ph img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .rel-ph.empty { background: repeating-linear-gradient(45deg, #121318 0 8px, #17181e 8px 16px); }
-.rel-node b { margin-top: 8px; padding: 2px 10px; background: rgba(8, 9, 12, .82); font-family: "Paperlogy", "Pretendard Variable", sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .06em; color: #fff; white-space: nowrap; }
+.rel-node b { margin-top: 8px; padding: 2px 10px; background: rgba(8, 9, 12, .82); font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .06em; color: #fff; white-space: nowrap; }
 .rel-node small { margin-top: 3px; max-width: 130px; padding: 1px 6px; background: rgba(8, 9, 12, .7); font-size: 11px; line-height: 1.35; color: #a9a49b; word-break: keep-all; }
 #rel-labels { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .rel-label {
@@ -975,20 +970,20 @@ body.admin .rel-node { cursor: grab; touch-action: none; }
 .modal-box.agent-box { width: min(1000px, 100%); background: #050505; color: #e0e0e0; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 30px 90px rgba(0, 0, 0, .7); }
 .modal-box.agent-box .modal-close { background: rgba(20, 20, 20, .9); color: #ddd; border-color: rgba(255, 255, 255, .18); }
 .modal-box.agent-box .modal-close:hover { background: #fff; color: #111; }
-.agent-card { padding: 12px; font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif; overflow-wrap: anywhere; }
+.agent-card { padding: 12px; font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; overflow-wrap: anywhere; }
 .agent-card img { max-width: 100%; height: auto; }
 .agent-card p { white-space: normal; }
 .agent-card .text-asker-name { color: #fff; font-weight: 700; }
-.agent-basic { padding: 52px 24px 40px; text-align: center; font-family: "Pretendard Variable", Pretendard, sans-serif; }
+.agent-basic { padding: 52px 24px 40px; text-align: center; font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
 .agent-basic-ph { width: 180px; aspect-ratio: 3 / 4; margin: 0 auto 22px; overflow: hidden; border: 1px solid var(--el); box-shadow: 0 0 40px -12px var(--el); background: #15161b; }
 .agent-basic-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .agent-basic-ph.empty { background: repeating-linear-gradient(45deg, #121318 0 10px, #16171d 10px 20px); }
 .agent-basic-team { margin: 0; font-size: 11px; letter-spacing: .3em; color: #8d8a84; }
-.agent-basic h2 { margin: 8px 0 6px; font-family: "Paperlogy", "Pretendard Variable", sans-serif; font-size: 30px; font-weight: 800; letter-spacing: .08em; color: #fff; }
+.agent-basic h2 { margin: 8px 0 6px; font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 30px; font-weight: 800; letter-spacing: .08em; color: #fff; }
 .agent-basic-attr { margin: 0; color: var(--el); font-weight: 600; font-size: 14px; }
 .agent-basic-desc { margin: 12px 0 0; font-size: 14px; color: #bdb8ae; }
 .agent-basic-empty { margin: 30px 0 0; font-size: 11px; letter-spacing: .25em; color: #55534e; }
-.member-edit .m-card { width: 100%; min-height: 70px; margin-top: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.member-edit .m-card { width: 100%; min-height: 70px; margin-top: 8px; font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 12px; }
 
 /* 붙여넣은 프로필 HTML 에서 쓰는 애니메이션 이름들 */
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -1036,11 +1031,11 @@ body.admin .rel-node { cursor: grab; touch-action: none; }
 
 /* ---------- ARCH 보안 접속 터미널 (로그인 / 가입 / 불러오기) ---------- */
 .gate {
-  --w-gold: #d9d9d9; --w-gold-2: #fff; --w-display: "Paperlogy", "Pretendard Variable", Pretendard, sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --w-gold: #d9d9d9; --w-gold-2: #fff; --w-display: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --mono: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain;
   min-height: 100vh; min-height: 100dvh; padding: 64px 20px 56px; flex-direction: column;
-  background: #05060a; color: #e8e6e1; font-family: "Pretendard Variable", Pretendard, sans-serif;
+  background: #05060a; color: #e8e6e1; font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   transition: opacity .45s ease, filter .45s ease;
 }
 .gate.leaving { opacity: 0; filter: blur(6px) brightness(1.6); }
@@ -1194,7 +1189,7 @@ body.admin .rel-node { cursor: grab; touch-action: none; }
 @media (prefers-reduced-motion: reduce) { .el-cap.on { animation: none; } }
 
 /* ---------- 흑백 에디토리얼 레이아웃 (ARCH 페이지 제외) ---------- */
-:root { --it: "Inter Tight", "Noto Sans KR", sans-serif; }
+:root { --it: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
 .st, .side { display: none; }
 body:not(.world-mode):not(.locked) .top { display: none; }
 body:not(.world-mode):not(.locked) .st { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; max-width: 1040px; margin: 0 auto; padding: 26px 24px 40px; font-family: var(--it); font-size: 12px; }
@@ -1636,7 +1631,7 @@ body.st-lock { overflow: hidden; }
 /* ---------- archive a: 캘린더 ---------- */
 .cl-page { font-family: var(--it, var(--sans)); }
 .cl-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
-.cl-top h1 { font-family: Montserrat, var(--brand); font-size: 30px; letter-spacing: .02em; margin: 0; color: var(--ink); }
+.cl-top h1 { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 30px; letter-spacing: .02em; margin: 0; color: var(--ink); }
 .cl-top p { margin: 4px 0 0; color: var(--muted); font-size: 11px; letter-spacing: .16em; }
 .cl-adm { margin: 0 !important; }
 .pill-btn.solid { background: var(--ink); color: var(--on-ink, #fff); border-color: var(--ink); }
@@ -1651,7 +1646,7 @@ body.st-lock { overflow: hidden; }
 .cl-pi p { margin: 0; }
 .cl-nm { font-weight: 700; font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cl-sm { font-size: 10.5px; color: var(--muted); margin-top: 2px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cl-big { font-family: Montserrat, var(--brand); font-size: 26px; margin-top: 4px !important; color: var(--ink); line-height: 1.15; }
+.cl-big { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 26px; margin-top: 4px !important; color: var(--ink); line-height: 1.15; }
 .cl-none { font-family: var(--it, var(--sans)); font-size: 12px; color: var(--muted); }
 .cl-set { position: absolute; right: 8px; top: 8px; font-size: 10px; padding: 3px 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; border-radius: 999px; }
 .cl-tip { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
@@ -1680,7 +1675,7 @@ body.st-lock { overflow: hidden; }
 .cl-up li p { margin: 0; }
 body.admin .cl-up li.custom { cursor: pointer; }
 body.admin .cl-up li.custom:hover { background: var(--soft); }
-.cl-dd { font-family: Montserrat, var(--brand); font-size: 18px; color: var(--ink); }
+.cl-dd { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 18px; color: var(--ink); }
 .cl-what { font-size: 14px; font-weight: 600; color: var(--ink); }
 .cl-who { font-size: 11px; color: var(--muted); margin-top: 2px !important; }
 .cl-when { font-size: 11px; color: var(--muted); text-align: right; white-space: nowrap; }
@@ -1758,7 +1753,7 @@ body.admin .cl-up li.custom:hover { background: var(--soft); }
 .cl-og-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 18px; }
 .cl-or { display: flex; align-items: center; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--soft); min-width: 0; }
 .cl-or-t { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cl-or-d { font-family: Montserrat, var(--brand); font-size: 14px; color: var(--ink); white-space: nowrap; }
+.cl-or-d { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 14px; color: var(--ink); white-space: nowrap; }
 .cl-or-d .cl-none { font-size: 11px; font-weight: 400; }
 .cl-set2 { margin-left: 6px; font-size: 10px; padding: 2px 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; border-radius: 999px; }
 /* 홈 장르 보기: '+ 이 장르에 페어 추가' 버튼이 카드 글씨 위로 올라가 겹치지 않게 */
@@ -1953,3 +1948,6 @@ body.world-mode main .pill-btn:not(.dark):not(.solid):hover { background: rgba(2
   background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
 #edit-form .form-actions .pill-btn:not(.dark):not(.solid) { background: var(--card); box-shadow: var(--shadow-1); }
 .modal-box:has(#edit-form) { width: min(720px, 100%); }
+
+/* 입력칸 · 버튼도 같은 글꼴 */
+input, textarea, select, button { font-family: inherit; }
