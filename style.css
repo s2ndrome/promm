@@ -1845,3 +1845,111 @@ body.can-edit .outfit-opts .opt-edit { display: inline-block; }
 .vtab { padding: 5px 11px; font-size: 12px; }
 .vtab em { font-size: 10px; }
 @media (max-width: 760px) { .variants { gap: 5px; } .vtab { padding: 4px 9px; font-size: 11px; } }
+
+/* =====================================================================
+   UI 리프레시: 부드러운 카드 · 채워진 입력칸 · 세그먼트 칩 (편집 창 · 팝업)
+   ===================================================================== */
+:root {
+  --panel: #f4f4f6; --card: #ffffff; --field: #f2f2f4; --field-2: #e9e9ec;
+  --shadow-1: 0 1px 2px rgba(16, 16, 24, .04), 0 2px 8px rgba(16, 16, 24, .04);
+  --shadow-2: 0 1px 2px rgba(16, 16, 24, .05), 0 8px 28px rgba(16, 16, 24, .07);
+  --ring: 0 0 0 3px rgba(26, 26, 26, .08);
+}
+:root[data-theme="dark"] {
+  --panel: #141517; --card: #1c1d20; --field: #25262a; --field-2: #2e2f34;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3); --shadow-2: 0 10px 30px rgba(0, 0, 0, .45);
+  --ring: 0 0 0 3px rgba(255, 255, 255, .08);
+}
+
+/* 버튼: 보조는 회색 채움, 주요는 검정 */
+.pill-btn { border-color: transparent; background: var(--field); color: var(--ink); font-weight: 500; transition: background .15s, color .15s, box-shadow .15s; }
+.pill-btn:hover { background: var(--field-2); color: var(--ink); border-color: transparent; }
+.pill-btn.dark, .pill-btn.solid { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.pill-btn.dark:hover, .pill-btn.solid:hover { background: var(--text-2); color: var(--on-ink); }
+.modal-close { border-color: transparent; background: var(--card); box-shadow: var(--shadow-2); }
+.modal-close:hover { background: var(--field); color: var(--ink); border-color: transparent; }
+.modal-box { box-shadow: 0 30px 80px rgba(16, 16, 24, .18), 0 2px 6px rgba(16, 16, 24, .06); border-radius: 26px; }
+.modal { background: rgba(20, 20, 28, .22); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* ---------- 편집 창 ---------- */
+.modal-box:has(#edit-form) { background: var(--panel); }
+#edit-form h2 { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 500; font-size: 14px; letter-spacing: .14em; }
+#edit-form .desc { font-size: 11.5px; }
+#edit-form .field > label { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px 4px; }
+#edit-form .field .hint { margin-left: 4px; }
+#edit-form .field input[type=text], #edit-form .field input[type=password], #edit-form .field textarea, #edit-form .field select,
+#edit-form .variant-edit input[type=text], #edit-form .opt-row input[type=text], #edit-form .opt-row select {
+  background: var(--card); border: 1px solid transparent; border-radius: 13px; box-shadow: var(--shadow-1);
+  transition: box-shadow .15s, border-color .15s, background .15s;
+}
+#edit-form .field input:focus, #edit-form .field textarea:focus, #edit-form .field select:focus,
+#edit-form .variant-edit input:focus, #edit-form .opt-row input:focus, #edit-form .opt-row select:focus { border-color: var(--line); box-shadow: var(--shadow-1), var(--ring); }
+#edit-form select { appearance: none; -webkit-appearance: none; padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+#edit-form .field textarea { line-height: 1.7; }
+#edit-form input[type=file] { font-size: 11px; color: var(--muted); }
+#edit-form input[type=file]::file-selector-button { border: 0; border-radius: 999px; background: var(--card); box-shadow: var(--shadow-1); padding: 6px 12px; margin-right: 8px; font: inherit; font-weight: 500; color: var(--ink); cursor: pointer; }
+#edit-form .img-field { background: var(--card); border-radius: 18px; padding: 10px; box-shadow: var(--shadow-1); }
+#edit-form .img-field .preview { border-radius: 12px; background-color: var(--field); }
+#edit-form .form-sec { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 500; letter-spacing: .14em; border-top: 0; margin: 26px 0 10px 4px; padding-top: 0; color: var(--text-2); }
+
+/* 카드: 접는 박스 · 의상 박스 · 옵션 박스 · 요원 박스 (안쪽 입력칸은 회색 채움) */
+#edit-form .form-fold, #edit-form .variant-edit, #edit-form .opt-row, #edit-form .member-edit {
+  background: var(--card); border: 0; border-radius: 22px; box-shadow: var(--shadow-2);
+}
+#edit-form .form-fold > summary { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 500; letter-spacing: .14em; padding: 16px 20px; }
+#edit-form .form-fold-body { padding: 2px 16px 10px; }
+#edit-form .variant-edit, #edit-form .opt-row { padding: 12px; }
+#edit-form .form-fold .field input[type=text], #edit-form .form-fold .field textarea, #edit-form .form-fold .field select,
+#edit-form .variant-edit input[type=text], #edit-form .opt-row input[type=text], #edit-form .opt-row select, #edit-form .member-edit input[type=text], #edit-form .member-edit textarea {
+  background-color: var(--field); box-shadow: none;
+}
+#edit-form .form-fold .field input:focus, #edit-form .form-fold .field textarea:focus,
+#edit-form .variant-edit input:focus, #edit-form .opt-row input:focus { background-color: var(--card); }
+#edit-form .form-fold .img-field, #edit-form .variant-edit .img-field { background: var(--field); box-shadow: none; }
+#edit-form .v-fold { border: 0; background: var(--field); width: 32px; height: 32px; }
+#edit-form .v-cap { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; color: var(--muted); margin: 8px 0 0 4px; }
+#edit-form .v-part span { color: var(--muted); }
+#edit-form .idrow input { background: var(--field); border: 0; border-radius: 11px; }
+#edit-form .o-parts { background: var(--field); border-radius: 13px; padding: 8px 8px 8px 12px; }
+#edit-form .opt-row .o-remove, #edit-form .v-remove { background: transparent; color: var(--muted); }
+#edit-form .opt-row .o-remove:hover, #edit-form .v-remove:hover { background: #fde8e8; color: #c0392b; }
+#edit-form .v-add, #edit-form .o-add, #edit-form .m-add { width: 100%; padding: 11px; border: 1.5px dashed var(--line); background: transparent; color: var(--text-2); border-radius: 16px; }
+#edit-form .v-add:hover, #edit-form .o-add:hover, #edit-form .m-add:hover { border-color: var(--muted); background: var(--card); }
+#edit-form .check input, #edit-form .o-parts input { accent-color: var(--ink); }
+
+/* 저장 줄 */
+#edit-form .form-actions { gap: 8px; }
+#edit-form .form-actions .pill-btn { padding: 9px 18px; }
+@media (max-width: 760px) {
+  .modal-box { border-radius: 24px 24px 0 0; }
+  #edit-form .form-actions { background: linear-gradient(to bottom, transparent, var(--panel) 30%); padding: 18px 0 6px; }
+}
+
+/* ---------- 프롬프트 팝업 ---------- */
+/* 의상 칩: 회색 트랙 안 세그먼트, 고른 것만 흰 카드 */
+.variants { background: var(--field); border-radius: 16px; padding: 4px; gap: 2px; }
+.vtab { border: 0; background: transparent; border-radius: 12px; color: var(--muted); font-weight: 500; }
+.vtab:hover { color: var(--ink); background: transparent; }
+.vtab.active { background: var(--card); color: var(--ink); box-shadow: var(--shadow-1), 0 2px 6px rgba(16, 16, 24, .06); }
+.vtab.active em { color: var(--muted); }
+/* 의상 옵션 체크: 칩 모양 */
+.outfit-opts { gap: 6px; }
+.outfit-opts label { padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--field); font-size: 11.5px; color: var(--text-2); transition: background .15s, color .15s, box-shadow .15s; }
+.outfit-opts label:has(input:checked) { background: var(--ink); color: var(--on-ink); }
+.outfit-opts input { width: 13px; height: 13px; }
+.outfit-opts .opt-custom { display: contents; }
+.outfit-opts .opt-edit { border: 1.5px dashed var(--line); padding: 4px 11px; }
+/* 프롬프트 박스 */
+.prompt { border-top: 0; padding: 14px 0 4px; }
+.prompt-text { border-radius: 18px; }
+.detail-info .pill { background: var(--field); border-color: transparent; color: var(--text-2); }
+/* ARCH (어두운 페이지) 위 버튼은 어둡게 */
+body.world-mode main .pill-btn:not(.dark):not(.solid) { background: rgba(255, 255, 255, .08); color: var(--w-ink, #eee); }
+body.world-mode main .pill-btn:not(.dark):not(.solid):hover { background: rgba(255, 255, 255, .16); }
+#edit-form .field select, #edit-form .opt-row select { appearance: none; -webkit-appearance: none; padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+#edit-form .form-actions .pill-btn:not(.dark):not(.solid) { background: var(--card); box-shadow: var(--shadow-1); }
+.modal-box:has(#edit-form) { width: min(720px, 100%); }
