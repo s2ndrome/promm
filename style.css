@@ -1823,3 +1823,25 @@ body.can-edit .outfit-opts .opt-edit { display: inline-block; }
 .o-parts input { accent-color: var(--ink); margin: 0; }
 .o-parts .o-remove { margin-left: auto; }
 @media (max-width: 560px) { .opt-row { grid-template-columns: minmax(0, 1fr); } .opt-row input[type="text"] { font-size: 16px; } }
+
+/* 편집 창 (모바일): 글씨 · 칸 작게 */
+@media (max-width: 760px) {
+  .form h2 { font-size: 15px; }
+  .form .desc { font-size: 11px; margin-bottom: 16px; }
+  .field { margin-bottom: 12px; }
+  .field > label { font-size: 10.5px; margin-bottom: 4px; }
+  .field input[type=text], .field input[type=password], .field select,
+  .variant-edit input, .opt-row input[type="text"], .opt-row select, .member-row select, .member-title { font-size: 12.5px; padding: 7px 10px; border-radius: 9px; }
+  .field textarea { font-size: 12px; line-height: 1.6; padding: 7px 10px; min-height: 90px; }
+  .field .hint, .v-part span, .v-cap, .o-parts { font-size: 10.5px; }
+  .form .pill-btn, .form-actions button { font-size: 11px; }
+  .img-field .preview { width: 68px; height: 68px; }
+  .form-fold > summary { font-size: 11px; padding: 11px 13px; }
+  .form-fold-body { padding: 2px 13px; }
+}
+
+/* 페어 정보: 의상 칩 작게 */
+.variants { gap: 6px; }
+.vtab { padding: 5px 11px; font-size: 12px; }
+.vtab em { font-size: 10px; }
+@media (max-width: 760px) { .variants { gap: 5px; } .vtab { padding: 4px 9px; font-size: 11px; } }
