@@ -11,15 +11,25 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 글꼴은 늦게 와도 화면을 막지 않게 (못 받으면 기본 글꼴) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
   <script>
     // 다크/라이트: 처음엔 라이트, 버튼으로 고른 게 있으면 그걸 씀 (깜빡임 방지로 맨 먼저 실행)
     try { var t = localStorage.getItem("zzon_theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
-  <link rel="stylesheet" href="style.css?v=202612060824">
+  <link rel="stylesheet" href="style.css?v=202612121807">
 </head>
 <body class="locked">
   <div id="gate" class="gate"></div>
+  <script>
+    // 스크립트가 못 불러와지거나 오류로 멈추면 검은 화면 대신 이유를 보여줌
+    window.addEventListener("error", function (e) {
+      var g = document.getElementById("gate");
+      if (!g || g.textContent.trim()) return;
+      var why = e.message || (e.target && (e.target.src || e.target.href)) || "";
+      g.innerHTML = '<p style="color:#ff5a4f;padding:48px 24px;font:12px/1.7 monospace;text-align:center">불러오지 못했어요.<br>' + String(why).replace(/</g, "&lt;") + '<br><br>새로고침 해주세요.</p>';
+    }, true);
+  </script>
 
   <header class="top">
     <nav class="nav-side nav-l">
@@ -91,19 +101,19 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="world-default.js?v=202612060824"></script>
-  <script src="agent-cards.js?v=202612060824"></script>
-  <script src="app.js?v=202612060824"></script>
-  <script src="calendar.js?v=202612060824"></script>
-  <script src="arch-text.js?v=202612060824"></script>
-  <script src="world.js?v=202612060824"></script>
-  <script src="roadview.js?v=202612060824"></script>
-  <script src="room3d.js?v=202612060824"></script>
-  <script src="suites.js?v=202612060824"></script>
-  <script src="aegis3d.js?v=202612060824"></script>
-  <script src="admin.js?v=202612060824"></script>
-  <script src="bgm.js?v=202612060824"></script>
-  <script src="auth.js?v=202612060824"></script>
+  <script src="vendor/supabase.js"></script> <!-- supabase-js 2.45.4 (외부 CDN 이 막혀도 열리게 사이트에 같이 둠) -->
+  <script src="world-default.js?v=202612121807"></script>
+  <script src="agent-cards.js?v=202612121807"></script>
+  <script src="app.js?v=202612121807"></script>
+  <script src="calendar.js?v=202612121807"></script>
+  <script src="arch-text.js?v=202612121807"></script>
+  <script src="world.js?v=202612121807"></script>
+  <script src="roadview.js?v=202612121807"></script>
+  <script src="room3d.js?v=202612121807"></script>
+  <script src="suites.js?v=202612121807"></script>
+  <script src="aegis3d.js?v=202612121807"></script>
+  <script src="admin.js?v=202612121807"></script>
+  <script src="bgm.js?v=202612121807"></script>
+  <script src="auth.js?v=202612121807"></script>
 </body>
 </html>
