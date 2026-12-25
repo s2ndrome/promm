@@ -1958,6 +1958,7 @@ input, textarea, select, button { font-family: inherit; }
 .gate.zg { --zi: #0d0d0d; --zm: #9a9a9a; --zl: rgba(0, 0, 0, .06);
   display: block; padding: 0; background: #fff; color: var(--zi); overflow: hidden; -webkit-font-smoothing: antialiased; }
 .gate.zg.leaving { opacity: 0; filter: none; }
+.gate.zg[hidden] { display: none; }
 .zg-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, 1fr); padding: 0 4vw; pointer-events: none; }
 .zg-grid i { border-left: 1px solid var(--zl); } .zg-grid i:last-child { border-right: 1px solid var(--zl); }
 .zg-sweep { position: absolute; left: 0; right: 0; height: 1px; background: var(--zi); opacity: .12; top: 0; animation: zg-sweep 3.2s cubic-bezier(.6, 0, .4, 1) infinite; pointer-events: none; }
