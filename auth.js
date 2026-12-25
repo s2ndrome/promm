@@ -127,96 +127,139 @@
   }
 
   // ---------- 화면 ----------
-  // ARCH 보안 접속 터미널: 틀(배경·엠블럼·상단바)은 한 번만 그리고 가운데 내용만 바꿈
-  const ECG = "M0 40 H30 Q36 30 42 40 H52 L56 46 L62 6 L68 70 L74 40 H84 Q96 24 108 40 H140 H170 Q176 30 182 40 H192 L196 46 L202 6 L208 70 L214 40 H224 Q236 24 248 40 H280";
-  const NODE = `NODE-${String(Math.floor(Math.random() * 900) + 100)}`;
-  let ticker = null;
+  // 게임 로딩 화면: ARE U ZZON? + 로딩 원 + 아래 패널(로딩 · PRESS START · 메뉴 · 로그인). 흰 바탕 · 검정만
+  let ticker = null, progTimer = null, prog = 0, started = false;
+  const panel = () => gate.querySelector(".zg-panel");
 
   function frame() {
     document.body.classList.add("locked");
     gate.hidden = false;
     gate.classList.remove("leaving");
-    if (gate.querySelector(".sec-content")) return gate.querySelector(".sec-content");
-    const crest = App.emblem ? App.emblem(window.WORLD_DEFAULT?.elements || []) : "";
-    gate.innerHTML = `<div class="sec-bg"></div><div class="sec-scan"></div>
-      <header class="sec-top">
-        <span><i class="sec-dot"></i>ARCH // SECURE ACCESS ${NODE}</span>
-        <span class="sec-clock"></span>
-      </header>
-      <div class="gate-box sec-box">
-        <div class="sec-crest">${crest}</div>
-        <p class="sec-kicker">RESTRICTED ACCESS</p>
-        <h1 class="sec-title">ARCH</h1>
-        <p class="sec-sub">AUTHORIZED PERSONNEL ONLY</p>
-        <div class="sec-content"></div>
+    gate.classList.add("zg");
+    if (panel()) return panel();
+    gate.innerHTML = `<div class="zg-grid">${"<i></i>".repeat(12)}</div><div class="zg-sweep"></div>
+      <div class="zg-head">
+        <div><b>ZZON</b>Character Prompt Archive</div>
+        <div><b>Nº 04</b>Members only edition</div>
+        <div><b>${new Date().getFullYear()}</b>${esc(location.host || "zzon")}</div>
+        <div><b class="zg-live"><i></i>SERVER ONLINE</b><span class="zg-clock"></span></div>
       </div>
-      <footer class="sec-foot">ENCRYPTED CHANNEL · AES-256 · ALL ACCESS IS MONITORED AND LOGGED</footer>`;
+      <h1 class="zg-big"><span><b>ARE</b></span><span><b>U</b></span><span class="zg-z"><b class="zg-fill"><i class="zg-outline">ZZON?</i><i class="zg-solid">ZZON?</i></b></span></h1>
+      <div class="zg-orb">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="zg-ring-bg" cx="50" cy="50" r="49"/>
+          <circle class="zg-ring" cx="50" cy="50" r="49" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+          <g class="zg-spin"><path id="zg-cp" d="M50,50 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" fill="none"/>
+            <text><textPath href="#zg-cp">ZZON · MEMBERS ONLY · ARE U ZZON? · ZZON · MEMBERS ONLY · ARE U ZZON? ·</textPath></text></g>
+        </svg>
+        <div class="zg-core"></div><div class="zg-pct">0</div>
+      </div>
+      <div class="zg-side">MEMBERS ONLY — DO NOT DISTRIBUTE</div>
+      <div class="zg-bottom"><div class="zg-panel sec-content"></div></div>
+      <div class="zg-wipe"></div>`;
     const tick = () => {
       if (gate.hidden) return clearInterval(ticker);
-      const c = gate.querySelector(".sec-clock");
-      if (c) c.textContent = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
-      const bpm = gate.querySelector(".sec-bpm");
-      if (bpm) bpm.textContent = 68 + Math.floor(Math.random() * 9);
+      const c = gate.querySelector(".zg-clock");
+      if (c) c.textContent = new Date().toTimeString().slice(0, 8);
     };
     clearInterval(ticker);
     ticker = setInterval(tick, 1000);
     tick();
-    return gate.querySelector(".sec-content");
+    setProg(prog);
+    return panel();
   }
 
-  // 불러오는 동안: 접속 로그 + 심전도(생체 신호) 모니터
-  function showLoading() {
+  // 진행률: 원 · 링 · ZZON? 채우기 · 숫자 · 눈금 한 번에
+  function setProg(n) {
+    prog = Math.max(0, Math.min(100, Math.round(n)));
+    const q = (sel) => gate.querySelector(sel);
+    if (q(".zg-ring")) q(".zg-ring").style.strokeDashoffset = 100 - prog;
+    if (q(".zg-pct")) q(".zg-pct").textContent = prog;
+    if (q(".zg-solid")) q(".zg-solid").style.clipPath = `inset(0 ${100 - prog}% 0 0)`;
+    if (q(".zg-n")) q(".zg-n").textContent = String(prog).padStart(3, "0");
+    const ticks = gate.querySelectorAll(".zg-ticks i"), on = Math.round(prog / 2);
+    ticks.forEach((t, k) => { t.classList.toggle("on", k < on - (prog < 100 ? 1 : 0)); t.classList.toggle("head", prog < 100 && k === on - 1); });
+  }
+
+  // 불러오는 동안: 큰 숫자 + 눈금. 실제로 다 불러올 때까지 92% 근처에서 천천히
+  function showLoading(title = "NOW LOADING") {
     const box = frame();
-    if (box.querySelector(".sec-loading")) return;
-    const log = [["SECURE CHANNEL", "OK"], ["AGENT CREDENTIALS", "VERIFIED"], ["BIOMETRIC SIGNATURE", "MATCH"], ["DECRYPTING ARCHIVE", "…"]];
-    box.innerHTML = `<div class="sec-loading">
-      <div class="sec-log">${log.map(([k, v], i) => `<p style="--i:${i}"><span>&gt; ${k}</span><b>${v}</b></p>`).join("")}</div>
-      <div class="ecg">
-        <svg viewBox="0 0 280 80" preserveAspectRatio="none" aria-hidden="true">
-          <path d="${ECG}" class="ecg-ghost"/>
-          <path d="${ECG}" class="ecg-line" pathLength="1"/>
-        </svg>
-        <i class="ecg-dot" style="offset-path: path('${ECG}')"></i>
-      </div>
-      <p class="sec-vitals"><span>VITAL SIGN MONITOR</span><span><b class="sec-bpm">72</b> BPM</span></p>
-    </div>`;
+    if (!box.querySelector(".zg-ld")) {
+      box.innerHTML = `<div class="zg-ld zg-fade"><div class="zg-n">000</div><div class="zg-ld-r"><div class="zg-ld-t"><span>${title}<span class="zg-dots"></span></span><span>%</span></div><div class="zg-ticks">${"<i></i>".repeat(50)}</div></div></div>`;
+    }
+    setProg(prog);
+    clearInterval(progTimer);
+    progTimer = setInterval(() => { if (prog < 92) setProg(prog + Math.max(1, Math.round((92 - prog) / 9))); }, 120);
   }
 
   function showGate(html) {
-    frame().innerHTML = html;
+    clearInterval(progTimer);
+    frame().innerHTML = `<div class="zg-fade">${html}</div>`;
   }
 
-  // 접속 성공: ACCESS GRANTED 를 잠깐 보여주고 화면이 열림
+  // 접속 성공: 100% 까지 채우고 검은 화면이 덮였다가 사이트가 열림
   async function granted() {
-    showGate(`<div class="sec-granted">
-      <p class="sec-granted-k">IDENTITY CONFIRMED</p>
-      <p class="sec-granted-t">ACCESS GRANTED</p>
-      <p class="sec-granted-s">WELCOME, ${esc(nickname() || "AGENT")}</p>
-      ${myTitle() ? `<p class="sec-granted-c">${esc(myTitle())}</p>` : ""}
-    </div>`);
+    clearInterval(progTimer);
+    if (!panel()?.querySelector(".zg-ld")) showLoading("LOADING SAVE DATA");
+    clearInterval(progTimer);
+    while (prog < 100) { setProg(prog + 4); await new Promise((r) => setTimeout(r, 25)); }
+    await new Promise((r) => setTimeout(r, 350)); // ZZON? 이 다 채워지는 걸 보여줌
+    const w = gate.querySelector(".zg-wipe");
+    w.innerHTML = `<p>WELCOME</p><span>${esc(nickname() || "AGENT")}${myTitle() ? ` · ${esc(myTitle())}` : ""}</span>`;
     gate.classList.add("ok");
-    await new Promise((r) => setTimeout(r, 1100));
+    await new Promise((r) => setTimeout(r, 1300));
     gate.classList.add("leaving");
     await new Promise((r) => setTimeout(r, 450));
   }
 
+  // 로그인 전: (처음엔) PRESS START → 메뉴 → 입력. 오류가 있으면 바로 입력 화면
   function authForm(mode = "login", msg = "") {
+    clearInterval(progTimer);
+    if (prog < 100) { frame(); setProg(100); }
+    if (!msg && !started) return pressStart();
+    if (!msg && mode === "menu") return menu();
+    loginForm(mode, msg);
+  }
+
+  function pressStart() {
+    showGate(`<button type="button" class="zg-press">PRESS START</button><p class="zg-press-sub">아무 곳이나 누르거나 아무 키나 눌러주세요</p>`);
+    const go = (e) => {
+      if (e.type === "keydown" && ["Shift", "Control", "Alt", "Meta", "Tab"].includes(e.key)) return;
+      removeEventListener("keydown", go); gate.removeEventListener("click", go);
+      started = true; menu();
+    };
+    setTimeout(() => { addEventListener("keydown", go); gate.addEventListener("click", go); }, 60);
+  }
+
+  function menu(sel = 0) {
+    const items = [["01", "CONTINUE", "로그인", "login"], ["02", "NEW GAME", "회원가입", "signup"]];
+    showGate(`<ul class="zg-menu">${items.map(([n, t, k, m], i) => `<li><button type="button" data-zg="${m}" class="${i === sel ? "on" : ""}"><em>${n}</em>${t}<small>${k}</small></button></li>`).join("")}</ul>`);
+    const btns = [...gate.querySelectorAll("[data-zg]")];
+    btns.forEach((b, i) => { b.onclick = () => loginForm(b.dataset.zg); b.onmouseenter = () => btns.forEach((x, j) => x.classList.toggle("on", j === i)); });
+    btns[sel].focus({ preventScroll: true });
+    const key = (e) => {
+      if (!gate.querySelector(".zg-menu")) return removeEventListener("keydown", key);
+      const i = btns.findIndex((b) => b.classList.contains("on"));
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const j = (i + 1) % 2; btns.forEach((x, k) => x.classList.toggle("on", k === j)); btns[j].focus({ preventScroll: true }); }
+    };
+    addEventListener("keydown", key);
+  }
+
+  function loginForm(mode = "login", msg = "") {
     const signup = mode === "signup";
     showGate(`
-      <div class="gate-tabs">
-        <button type="button" class="${signup ? "" : "on"}" data-mode="login"><b>ACCESS</b>로그인</button>
-        <button type="button" class="${signup ? "on" : ""}" data-mode="signup"><b>ENLIST</b>회원가입</button>
-      </div>
-      <form id="auth-form" class="gate-form">
-        <label class="sec-field"><span>AGENT ID</span><input type="email" name="email" placeholder="이메일" autocomplete="email" required></label>
-        <label class="sec-field"><span>PASSCODE</span><input type="password" name="password" placeholder="비밀번호 (6자 이상)" autocomplete="${signup ? "new-password" : "current-password"}" minlength="6" required></label>
-        ${signup ? `<label class="sec-field"><span>CODENAME</span><input type="text" name="nick" placeholder="닉네임 (선택 · 나중에 바꿀 수 있어요)" maxlength="20" autocomplete="nickname"></label>` : ""}
-        ${signup ? `<label class="sec-field"><span>CLEARANCE KEY</span><input type="text" name="code" placeholder="초대 코드" autocomplete="off" required></label>` : ""}
-        <p class="gate-msg">${msg ? `ACCESS DENIED — ${esc(msg)}` : ""}</p>
-        <button type="submit" class="sec-btn">${signup ? "REQUEST CLEARANCE" : "AUTHENTICATE"} <span>›</span></button>
+      <form id="auth-form" class="zg-form">
+        <p class="zg-k">${signup ? "NEW GAME — 회원가입" : "CONTINUE — 로그인"}</p>
+        <input type="email" name="email" placeholder="이메일" autocomplete="email" required>
+        <input type="password" name="password" placeholder="비밀번호 (6자 이상)" autocomplete="${signup ? "new-password" : "current-password"}" minlength="6" required>
+        ${signup ? `<input type="text" name="nick" placeholder="닉네임 (선택 · 나중에 바꿀 수 있어요)" maxlength="20" autocomplete="nickname">` : ""}
+        ${signup ? `<input type="text" name="code" placeholder="초대 코드" autocomplete="off" required>` : ""}
+        <p class="gate-msg">${msg ? esc(msg) : ""}</p>
+        <div class="zg-row"><button type="button" class="zg-back" aria-label="뒤로">←</button><button type="submit" class="zg-go">${signup ? "START" : "LOAD SAVE"} <span>→</span></button></div>
       </form>`);
-    gate.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => authForm(b.dataset.mode)));
+    gate.querySelector(".zg-back").onclick = () => menu(signup ? 1 : 0);
     const form = document.getElementById("auth-form");
+    form.email.focus({ preventScroll: true });
     form.onsubmit = async (e) => {
       e.preventDefault();
       form.classList.add("busy");
@@ -243,9 +286,10 @@
           const { error } = await sb.auth.signInWithPassword({ email, password });
           if (error) throw error;
         }
+        setProg(0);
         await enter();
       } catch (err) {
-        authForm(mode, friendly(err));
+        loginForm(mode, friendly(err));
       }
     };
   }
@@ -253,11 +297,11 @@
   // 로그인은 했지만 아직 회원이 아닌 경우 (초대 코드가 틀렸던 경우 등)
   function codeForm(msg = "") {
     showGate(`
-      <p class="gate-desc">CLEARANCE REQUIRED — 초대 코드를 입력하면 들어갈 수 있어요.</p>
-      <form id="code-form" class="gate-form">
-        <label class="sec-field"><span>CLEARANCE KEY</span><input type="text" name="code" placeholder="초대 코드" autocomplete="off" required></label>
-        <p class="gate-msg">${msg ? `ACCESS DENIED — ${esc(msg)}` : ""}</p>
-        <button type="submit" class="sec-btn">VERIFY <span>›</span></button>
+      <form id="code-form" class="zg-form">
+        <p class="zg-k">INVITE CODE — 초대 코드를 입력하면 들어갈 수 있어요</p>
+        <input type="text" name="code" placeholder="초대 코드" autocomplete="off" required>
+        <p class="gate-msg">${msg ? esc(msg) : ""}</p>
+        <div class="zg-row"><button type="submit" class="zg-go">VERIFY <span>→</span></button></div>
         <button type="button" class="gate-link" id="gate-logout">다른 계정으로 로그인</button>
       </form>`);
     document.getElementById("gate-logout").onclick = logout;
@@ -309,10 +353,11 @@
     try {
       await loadData();
     } catch (err) {
-      return showGate(`<p class="gate-msg">CONNECTION FAILED — 불러오지 못했어요: ${esc(err.message)}</p>`);
+      return showGate(`<p class="gate-msg">CONNECTION FAILED — 불러오지 못했어요: ${esc(err.message)}</p><button type="button" class="zg-go" onclick="location.reload()">RETRY <span>→</span></button>`);
     }
     if (!quick) await granted();
     try { sessionStorage.setItem("zzon_in", "1"); } catch {}
+    clearInterval(progTimer);
     gate.hidden = true;
     gate.classList.remove("ok", "leaving");
     gate.innerHTML = "";
