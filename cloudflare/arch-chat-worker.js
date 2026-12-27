@@ -6,7 +6,7 @@
 //   SUPABASE_URL       (Text)    https://psmfizpqfpyxfbygoedo.supabase.co
 //   SUPABASE_KEY       (Text)    사이트에 이미 있는 publishable 키 (sb_publishable_...)
 //   ALLOWED_ORIGIN     (Text)    https://zzon.64bit.kr
-//   GEMINI_MODEL       (Text)    선택. 비워두면 gemini-2.5-flash
+//   GEMINI_MODEL       (Text)    선택. 비워두면 gemini-3.8-flash
 // 사이트가 ARCH 페이지 내용 전체를 글로 정리해서 같이 보내고, 쭌식이는 그걸 보고 대답함.
 
 const PERSONA = `[프로필]
@@ -113,7 +113,7 @@ export default {
     const lore = String(body.context || "").slice(0, 300000); // ARCH 자료 최대 30만 자 (요원 상세 프로필 50명 정도)
     const system = `${PERSONA}\n\n${RULES}\n\n[ARCH 자료]\n${lore}`;
 
-    const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = env.GEMINI_MODEL || "gemini-3.8-flash";
     // 인증: JSON 키(GOOGLE_SA_JSON) 가 있으면 그걸로, 없으면 예전 API 키
     let target;
     try {

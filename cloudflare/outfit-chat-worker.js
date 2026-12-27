@@ -4,7 +4,7 @@
 //   VERTEX_LOCATION    (Text)    선택. JSON 키 쓸 때 지역. 비워두면 global
 //   VERTEX_API_KEY     (Secret)  Google Cloud(Vertex AI) API 키  ← 둘 중 하나만 있으면 됨
 //   GEMINI_API_KEY     (Secret)  Google AI Studio API 키
-//   GEMINI_MODEL       (Text)    선택. 비워두면 gemini-2.5-flash
+//   GEMINI_MODEL       (Text)    선택. 비워두면 gemini-3.8-flash
 //   SUPABASE_URL       (Text)    https://psmfizpqfpyxfbygoedo.supabase.co
 //   SUPABASE_KEY       (Text)    사이트에 이미 있는 publishable 키 (sb_publishable_...)
 //   ALLOWED_ORIGIN     (Text)    https://zzon.64bit.kr
@@ -154,7 +154,7 @@ export default {
     if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "no message" }, 400);
 
     const mode = body.mode === "scene" ? "scene" : "outfit";
-    const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = env.GEMINI_MODEL || "gemini-3.8-flash";
     // 인증: JSON 키(GOOGLE_SA_JSON) 가 있으면 그걸로, 없으면 예전 API 키
     let target;
     try {
