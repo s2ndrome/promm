@@ -1,5 +1,7 @@
 // 의상 프롬프트 생성기 + 배경 · 구도 생성기 (Cloudflare Worker, 사이트가 보내는 mode 로 구분)
 // 설정할 것 (Cloudflare 대시보드 → 이 Worker → Settings → Variables and Secrets):
+//   GOOGLE_SA_JSON     (Secret)  Google Cloud 서비스 계정 JSON 키 파일 내용 통째로  ← 있으면 이걸 먼저 씀 (API 키보다 우선)
+//   VERTEX_LOCATION    (Text)    선택. JSON 키 쓸 때 지역. 비워두면 global
 //   VERTEX_API_KEY     (Secret)  Google Cloud(Vertex AI) API 키  ← 둘 중 하나만 있으면 됨
 //   GEMINI_API_KEY     (Secret)  Google AI Studio API 키
 //   GEMINI_MODEL       (Text)    선택. 비워두면 gemini-2.5-flash
@@ -59,6 +61,49 @@ If a photo is attached, describe the scene in the photo the same way: the people
 
 Never add explanations, greetings, Korean text, quotes, markdown or line breaks. If the request is vague, still return one complete, detailed scene. If the user asks to change part of the previous scene, return the whole updated scene.`;
 
+// ---------- 구글 인증: 서비스 계정 JSON 키(GOOGLE_SA_JSON) > Vertex API 키 > Gemini API 키 ----------
+// JSON 키가 있으면 그 키로 1시간짜리 접속 토큰을 받아 Vertex AI 를 부름 (토큰은 만료 전까지 재사용)
+let saToken = null;
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64uStr = (s) => b64u(new TextEncoder().encode(s));
+async function saAccessToken(sa) {
+  const now = Math.floor(Date.now() / 1000);
+  if (saToken && saToken.email === sa.client_email && saToken.exp - 120 > now) return saToken.token;
+  const aud = sa.token_uri || "https://oauth2.googleapis.com/token";
+  const head = b64uStr(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claim = b64uStr(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/cloud-platform", aud, iat: now, exp: now + 3600 }));
+  const der = Uint8Array.from(atob(String(sa.private_key).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${head}.${claim}`));
+  const res = await fetch(aud, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${head}.${claim}.${b64u(sig)}` }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!data.access_token) throw new Error(`google auth ${res.status} ${data.error_description || data.error || ""}`.trim());
+  saToken = { token: data.access_token, email: sa.client_email, exp: now + (data.expires_in || 3600) };
+  return saToken.token;
+}
+// 부를 주소 + 인증 헤더
+async function googleTarget(env, model) {
+  if (env.GOOGLE_SA_JSON) {
+    const sa = JSON.parse(env.GOOGLE_SA_JSON);
+    const loc = env.VERTEX_LOCATION || "global";
+    const host = loc === "global" ? "aiplatform.googleapis.com" : `${loc}-aiplatform.googleapis.com`;
+    return {
+      url: `https://${host}/v1/projects/${sa.project_id}/locations/${loc}/publishers/google/models/${model}:generateContent`,
+      headers: { Authorization: `Bearer ${await saAccessToken(sa)}` },
+    };
+  }
+  return {
+    url: env.VERTEX_API_KEY
+      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`
+      : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    headers: { "x-goog-api-key": env.VERTEX_API_KEY || env.GEMINI_API_KEY },
+  };
+}
+
 export default {
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
@@ -109,14 +154,16 @@ export default {
 
     const mode = body.mode === "scene" ? "scene" : "outfit";
     const model = env.GEMINI_MODEL || "gemini-2.5-flash";
-    // Vertex 키가 있으면 Vertex AI, 없으면 AI Studio(Gemini API) 주소로 부름
-    const key = env.VERTEX_API_KEY || env.GEMINI_API_KEY;
-    const url = env.VERTEX_API_KEY
-      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`
-      : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-    const res = await fetch(url, {
+    // 인증: JSON 키(GOOGLE_SA_JSON) 가 있으면 그걸로, 없으면 예전 API 키
+    let target;
+    try {
+      target = await googleTarget(env, model);
+    } catch (e) {
+      return json({ error: "auth", detail: String(e.message || e).slice(0, 300) }, 502);
+    }
+    const res = await fetch(target.url, {
       method: "POST",
-      headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+      headers: { ...target.headers, "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: mode === "scene" ? SCENE : SYSTEM }] },
         contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: m.photo ? [{ inlineData: m.photo }, { text: m.content }] : [{ text: m.content }] })),
