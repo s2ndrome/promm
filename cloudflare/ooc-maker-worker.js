@@ -1,6 +1,6 @@
 // OOC 메이커 (Cloudflare Worker) — 의상 생성기와는 따로 쓰는 Worker
 // 설정할 것 (Cloudflare 대시보드 → 이 Worker → Settings → Variables and Secrets):
-//   GOOGLE_SA_JSON     (Secret)  Google Cloud 서비스 계정 JSON 키 파일 내용 통째로  ← 있으면 이걸 먼저 씀 (API 키보다 우선)
+//   GOOGLE_SA_JSON     (Secret)  선택. 서비스 계정 JSON 키 내용 통째로 (VERTEX_API_KEY 가 없을 때만 씀)
 //   VERTEX_LOCATION    (Text)    선택. JSON 키 쓸 때 지역. 비워두면 global
 //   VERTEX_API_KEY     (Secret)  Google Cloud(Vertex AI) API 키  ← 둘 중 하나만 있으면 됨
 //   GEMINI_API_KEY     (Secret)  Google AI Studio API 키
@@ -49,7 +49,7 @@ ${AU_TEMPLATE}
 - OOC 본문 말고 다른 설명·인사·마크다운 코드블록은 쓰지 마.
 - 사용자가 이어서 고쳐 달라고 하면 고친 OOC 전체를 다시 써.`;
 
-// ---------- 구글 인증: 서비스 계정 JSON 키(GOOGLE_SA_JSON) > Vertex API 키 > Gemini API 키 ----------
+// ---------- 구글 인증: Vertex API 키 > 서비스 계정 JSON 키(GOOGLE_SA_JSON) > Gemini API 키 ----------
 // JSON 키가 있으면 그 키로 1시간짜리 접속 토큰을 받아 Vertex AI 를 부름 (토큰은 만료 전까지 재사용)
 let saToken = null;
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -75,7 +75,8 @@ async function saAccessToken(sa) {
 }
 // 부를 주소 + 인증 헤더
 async function googleTarget(env, model) {
-  if (env.GOOGLE_SA_JSON) {
+  // Vertex API 키(AQ. 로 시작)가 있으면 그걸 먼저 씀. 없을 때만 JSON 키
+  if (env.GOOGLE_SA_JSON && !env.VERTEX_API_KEY) {
     const sa = JSON.parse(env.GOOGLE_SA_JSON);
     const at = (loc) => `https://${loc === "global" ? "" : loc + "-"}aiplatform.googleapis.com/v1/projects/${sa.project_id}/locations/${loc}/publishers/google/models/${model}:generateContent`;
     const loc = (env.VERTEX_LOCATION || "global").trim();
@@ -146,7 +147,7 @@ export default {
       else system = `${OOC_SYSTEM}\n\n${genre ? `이번 장르: ${genre}\n\n` : ""}예시 OOC:\n\n${ex.join("\n\n")}`;
     }
     const model = env.GEMINI_MODEL || "gemini-3.8-flash";
-    // 인증: JSON 키(GOOGLE_SA_JSON) 가 있으면 그걸로, 없으면 예전 API 키
+    // 인증: Vertex API 키 우선, 없으면 JSON 키(GOOGLE_SA_JSON)
     let target;
     try {
       target = await googleTarget(env, model);
