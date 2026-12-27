@@ -77,10 +77,11 @@ async function saAccessToken(sa) {
 async function googleTarget(env, model) {
   if (env.GOOGLE_SA_JSON) {
     const sa = JSON.parse(env.GOOGLE_SA_JSON);
-    const loc = env.VERTEX_LOCATION || "global";
-    const host = loc === "global" ? "aiplatform.googleapis.com" : `${loc}-aiplatform.googleapis.com`;
+    const at = (loc) => `https://${loc === "global" ? "" : loc + "-"}aiplatform.googleapis.com/v1/projects/${sa.project_id}/locations/${loc}/publishers/google/models/${model}:generateContent`;
+    const loc = (env.VERTEX_LOCATION || "global").trim();
     return {
-      url: `https://${host}/v1/projects/${sa.project_id}/locations/${loc}/publishers/google/models/${model}:generateContent`,
+      url: at(loc),
+      retry: env.VERTEX_LOCATION ? "" : at("us-central1"),
       headers: { Authorization: `Bearer ${await saAccessToken(sa)}` },
     };
   }
@@ -152,7 +153,7 @@ export default {
     } catch (e) {
       return json({ error: "auth", detail: String(e.message || e).slice(0, 300) }, 502);
     }
-    const res = await fetch(target.url, {
+    const init = {
       method: "POST",
       headers: { ...target.headers, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -163,7 +164,10 @@ export default {
         safetySettings: ["HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_DANGEROUS_CONTENT"]
           .map((category) => ({ category, threshold: "OFF" })),
       }),
-    });
+    };
+    let res = await fetch(target.url, init);
+    // global 에서 모델을 못 찾으면(404) us-central1 지역으로 한 번 더
+    if (res.status === 404 && target.retry) res = await fetch(target.retry, init);
     if (res.status === 429) return json({ error: "busy" }, 429);
     if (!res.ok) {
       const detail = await res.text().catch(() => "");
