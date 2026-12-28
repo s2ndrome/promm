@@ -2053,13 +2053,3 @@ input, textarea, select, button { font-family: inherit; }
   .zg-form input { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .zg-sweep, .zg-spin, .zg-core, .zg-big .zg-z > b { animation: none; } }
-
-/* 프롬프트 머리줄: 복사 버튼은 작게, 이름은 남은 칸을 다 쓰고 넘치면 … */
-.prompt-head { flex-wrap: nowrap; gap: 8px; }
-.prompt-head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.copy-btns { flex: none; gap: 4px; }
-.copy-btns .pill-btn, .copy-btns .pill-btn.dark { height: 24px; padding: 0 10px; font-size: 9.5px; letter-spacing: .04em; line-height: 24px; }
-@media (max-width: 760px) {
-  .prompt-head { flex-wrap: nowrap; }
-  .copy-btns .pill-btn, .copy-btns .pill-btn.dark { height: 24px; padding: 0 8px; font-size: 9px; }
-}
